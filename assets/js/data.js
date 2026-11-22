@@ -2342,3 +2342,25 @@ window.PORTFOLIO = {
     }
   ]
 };
+
+/* UI/UX design portfolio: a separate site, linked from the Design section and /uiux/. */
+window.PORTFOLIO.design = {
+  url: "https://sheikhrobinemon-usf.github.io/UIUXPortfolio/",
+  repo: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio",
+  cover: { src: "assets/img/uiux/home.webp", alt: "UI/UX portfolio home page: the ATELIER project in a WebGL slider with a project index of seven products" },
+  summary: "Seven product design case studies. Each one ships a complete interactive web app and a native-style mobile app that share the same data: add something on the phone and it appears on the web.",
+  facts: [
+    { value: "7", label: "case studies" },
+    { value: "14", label: "working apps, web and mobile" },
+    { value: "320 to 1920 px", label: "layouts tested" }
+  ],
+  projects: [
+    { slug: "ecommerce", name: "ATELIER", category: "Editorial commerce", line: "Shop, filters, bag, 3-step checkout, tracking and returns; swipe-to-pay on mobile." },
+    { slug: "social", name: "COMMON", category: "Creative communities", line: "Feed scopes, critique posts, polls, circles and DMs; stories and a comment sheet on mobile." },
+    { slug: "streaming", name: "FRAME", category: "Cinematic discovery", line: "Profiles, autoplay hero, hover previews and a custom player; vertical clips on mobile." },
+    { slug: "health", name: "VITAL", category: "Personal wellness", line: "Rings, heart, sleep stages, nutrition, breathing and habits; live workouts on mobile." },
+    { slug: "finance", name: "MONETA", category: "Personal finance", line: "Net worth, budgets, subscriptions, goals and transfers; keypad pay with a Face ID step." },
+    { slug: "food", name: "CRAVE", category: "Local food delivery", line: "Scroll-synced menu, required options, live tracking and chat; swipe to order." },
+    { slug: "stays", name: "ROAM", category: "Slow travel and stays", line: "Range calendar, linked map and list, price histogram, booking and wishlists." }
+  ]
+};

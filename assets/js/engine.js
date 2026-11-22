@@ -223,6 +223,29 @@
       source: "Recognition",
       tags: "award prize honor recognition achievement won judge"
     });
+    for (const d of (window.PRDS ? window.PRDS.docs : [])) {
+      docs.push({
+        id: `prd-${d.slug}`,
+        kind: "prd",
+        title: `PRD: ${d.title}`,
+        text: `${d.subtitle} ${d.tldr.replace(/\*\*/g, "")} Status: ${d.status}.`,
+        href: `/prd/${d.slug}`,
+        source: `PRD: ${d.title}`,
+        tags: "prd product requirements document spec specification planning plan roadmap milestones user stories acceptance criteria success metrics lenny spec kit"
+      });
+    }
+    if (window.PORTFOLIO.design) {
+      const g = window.PORTFOLIO.design;
+      docs.push({
+        id: "design-portfolio",
+        kind: "design",
+        title: "UI/UX design portfolio",
+        text: `${g.summary} Products: ${g.projects.map((x) => `${x.name} (${x.category.toLowerCase()})`).join(", ")}.`,
+        href: "/#design",
+        source: "UI/UX design",
+        tags: "ui ux design designer product design interaction visual prototype mobile app web app figma portfolio"
+      });
+    }
     return docs;
   }
   function skillTerms() {
@@ -422,6 +445,8 @@
     { re: /\b(contact|email|hire|reach)\b/, target: "#contact", label: "Contact" },
     { re: /\b(impact|numbers|metrics|results)\b/, target: "#impact", label: "Impact" },
     { re: /\b(shipped|products|archive|gallery|case studies)\b/, target: "#shipped", label: "Case study gallery" },
+    { re: /\b(prds?|product requirements?|specs?)\b/, target: "#prds", label: "Product requirements" },
+    { re: /\b(ui ?\/? ?ux|design portfolio)\b/, target: "#design", label: "UI/UX design" },
     { re: /\b(work|projects?|portfolio|case stud(y|ies))\b/, target: "#work", label: "Selected work" },
     { re: /\b(top|home|start|beginning)\b/, target: "#top", label: "the top" }
   ];
@@ -459,6 +484,40 @@
         run: { type: "lens", lens: next, label: `Lens set to ${label}` },
         actions: [{ type: "scroll", target: "#experience", label: "See experience" }],
         grounded: false
+      };
+    }
+    const prds = window.PRDS ? window.PRDS.docs : [];
+    if (prds.length && /\b(prds?|product requirements?|requirements? doc(ument)?s?|specs?|specification|spec kit|user stor(y|ies)|acceptance (criteria|scenarios))\b/.test(l)) {
+      const one = prds.find((d) => {
+        const n = d.title.toLowerCase();
+        return l.includes(n.split(":")[0]) || l.includes(d.slug.split("-")[0]) || (d.slug === "paylineage" && /\bfintech\b/.test(l)) || (d.slug === "modelroi-ai-redesign" && /\b(model ?roi|redesign)\b/.test(l));
+      });
+      if (one) {
+        return {
+          ...base,
+          text: `**PRD: ${one.title}** (${one.status}). ${one.tldr.replace(/\*\*/g, "")}\n\nIt follows Lenny Rachitsky's eight-question PRD template, then a feature spec in GitHub Spec Kit's format with user stories and acceptance scenarios.`,
+          sources: [{ label: `PRD: ${one.title}`, href: `/prd/${one.slug}` }],
+          actions: [{ type: "route", href: `/prd/${one.slug}`, label: "Open the PRD" }],
+          followups: prds.filter((d) => d !== one).map((d) => `Show me the ${d.title.split(":")[0]} PRD`).concat(["Show me his UI/UX work"])
+        };
+      }
+      return {
+        ...base,
+        text: `Robin has published three PRDs, each in Lenny Rachitsky's template (description, problem, why, success, audience, what, how, when) and each followed by a testable feature spec in GitHub Spec Kit's format:\n\n${prds.map((d) => `- **${d.title}** (${d.status}): ${d.subtitle}`).join("\n")}`,
+        sources: prds.map((d) => ({ label: `PRD: ${d.title}`, href: `/prd/${d.slug}` })),
+        actions: [{ type: "scroll", target: "#prds", label: "See the PRDs" }],
+        ...(/\b(take me|go|jump|scroll|navigate|bring me|show me)\b/.test(l) ? { run: { type: "scroll", target: "#prds", label: "Scrolled to the PRDs" } } : {}),
+        followups: prds.map((d) => `Show me the ${d.title.split(":")[0]} PRD`)
+      };
+    }
+    const design = window.PORTFOLIO.design;
+    if (design && /\b(ui ?\/? ?ux|ux|user experience|product design(er)?|design portfolio|visual design|interaction design|figma)\b/.test(l)) {
+      return {
+        ...base,
+        text: `Robin's UI/UX design portfolio is a separate site. ${design.summary}\n\n${design.projects.map((x) => `- **${x.name}**: ${x.category}`).join("\n")}`,
+        sources: [{ label: "UI/UX design", href: "/#design" }],
+        actions: [{ type: "open", href: design.url, label: "Open the UI/UX portfolio" }, { type: "scroll", target: "#design", label: "See it on this page" }],
+        followups: ["What PRDs has he written?", "What has Robin built with RAG?"]
       };
     }
     const nav = /\b(take me|go|jump|scroll|navigate|bring me|open|show me)\b/.test(l);

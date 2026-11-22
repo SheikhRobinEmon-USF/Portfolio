@@ -155,6 +155,7 @@
   App.go = function (href) {
     if (href.indexOf("case:") === 0) return App.openCase(href.slice(5));
     if (href.indexOf("/work/") === 0) { window.location.href = workUrl(href.slice(6)); return; }
+    if (href.indexOf("/prd/") === 0) { window.location.href = ROOT + "prd/" + href.slice(5) + ".html"; return; }
     var hash = href.replace(/^\//, "");
     if (PAGE === "home") { App.scrollTo(hash); history.replaceState(null, "", hash === "#top" ? location.pathname : hash); }
     else window.location.href = ROOT + "index.html" + hash;
@@ -244,7 +245,7 @@
   }
 
   function initActiveSection() {
-    var ids = ["top", "impact", "work", "shipped", "experience", "skills", "about", "contact"];
+    var ids = ["top", "impact", "work", "shipped", "design", "prds", "experience", "skills", "about", "contact"];
     var links = $$(".nav__link");
     App.onScroll(function () {
       var mid = window.innerHeight * 0.4;
@@ -974,6 +975,7 @@
 
     var sections = [
       ["top", "Home", "home"], ["impact", "Impact", "zap"], ["work", "Selected work", "layers"], ["shipped", "Case study gallery", "layers"],
+      ["design", "UI/UX design", "layers"], ["prds", "Product requirement documents", "file-text"],
       ["experience", "Experience", "briefcase"], ["skills", "Toolkit", "zap"], ["about", "About", "user"], ["contact", "Contact", "mail"]
     ];
     sections.forEach(function (s) {
@@ -982,6 +984,10 @@
     D.caseStudies.forEach(function (c) {
       items.push({ group: "Case studies", label: c.name, hint: c.year, icon: "file-text", keys: "case " + c.name + " " + c.stack.join(" "), run: function () { window.location.href = workUrl(c.slug); } });
     });
+    (window.PRDS ? window.PRDS.docs : []).forEach(function (d) {
+      items.push({ group: "PRDs", label: "PRD: " + d.title, hint: d.status, icon: "file-text", keys: "prd product requirements document spec " + d.title + " " + d.kind, run: function () { window.location.href = ROOT + "prd/" + d.slug + ".html"; } });
+    });
+    if (D.design) items.push({ group: "Design", label: "Open the UI/UX design portfolio", hint: "New tab", icon: "arrow-up-right", keys: "ui ux design portfolio product designer figma prototype apps", run: function () { window.open(D.design.url, "_blank", "noopener"); } });
     D.shipped.forEach(function (s) {
       items.push({ group: "Case gallery", label: s.name, hint: s.metric.value, icon: "layers", keys: "gallery " + s.name + " " + s.headline + " " + s.org + " " + s.tools.join(" "), run: function () { App.openCase(s.id); } });
     });
@@ -1077,6 +1083,238 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* UI/UX design portfolio (home)                                        */
+  /* ------------------------------------------------------------------ */
+
+  function initDesign() {
+    var box = $("#design .design");
+    var d = D.design;
+    if (!box || !d) return;
+    var host = d.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    box.innerHTML =
+      '<div class="design__feature glass" data-reveal>' +
+      '<a class="design__visual" href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">' + frameHTML(d.cover, host) + "</a>" +
+      '<div class="design__text"><p class="design__summary">' + esc(d.summary) + "</p>" +
+      '<dl class="facts">' + d.facts.map(function (f) { return '<div><dt class="mono">' + esc(f.label) + '</dt><dd class="display">' + esc(f.value) + "</dd></div>"; }).join("") + "</dl>" +
+      '<div class="case__ctas"><a class="btn btn--primary" href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">Open the UI/UX portfolio ' + icon("arrow-up-right", "i-right") + '<span class="sr-only"> (new tab)</span></a>' +
+      '<a class="btn btn--glass" href="' + esc(d.repo) + '" target="_blank" rel="noopener noreferrer">' + icon("github") + " Source " + icon("arrow-up-right", "c-mute") + "</a></div></div></div>" +
+      '<ul class="design__grid">' + d.projects.map(function (p, i) {
+        return '<li data-reveal style="--delay:' + (i % 4) * 0.05 + 's"><a class="design__tile" href="' + esc(d.url + "work/" + p.slug + "/") + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="design__img"><img src="' + img("assets/img/uiux/" + p.slug + ".webp") + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="design__name"><span class="mono c-mute">' + pad2(i + 1) + '</span><b class="display">' + esc(p.name) + "</b>" + icon("arrow-up-right", "c-mute") + "</span>" +
+          '<span class="design__cat mono">' + esc(p.category) + '</span><span class="design__line">' + esc(p.line) + '</span><span class="sr-only"> (case study opens in a new tab)</span></a></li>';
+      }).join("") + "</ul>";
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Product requirement documents                                        */
+  /* ------------------------------------------------------------------ */
+
+  var P = window.PRDS || { template: [], docs: [] };
+  function prdUrl(slug) { return ROOT + "prd/" + slug + ".html"; }
+  function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+  function linkHref(l) { return l.external ? l.href : ROOT + l.href; }
+
+  function prdWords(doc) {
+    var n = 0;
+    function walk(v) {
+      if (typeof v === "string") n += v.split(/\s+/).length;
+      else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") Object.keys(v).forEach(function (k) { walk(v[k]); });
+    }
+    walk(doc.sections); walk(doc.tldr); walk(doc.spec);
+    return n;
+  }
+  function readTime(doc) { return Math.max(1, Math.round(prdWords(doc) / 220)) + " min read"; }
+
+  function prdCard(doc, i) {
+    return '<li data-reveal style="--delay:' + i * 0.07 + 's"><a class="prd-card glass" href="' + prdUrl(doc.slug) + '" style="--spot:' + ACCENT[doc.accent] + '">' +
+      '<span class="prd-card__top mono"><span>PRD ' + pad2(i + 1) + "</span><span>" + esc(doc.kind) + "</span></span>" +
+      '<span class="prd-card__title display">' + esc(doc.title) + "</span>" +
+      '<span class="prd-card__sub">' + esc(doc.subtitle) + "</span>" +
+      '<span class="prd-card__status mono"><i></i>' + esc(doc.status) + "</span>" +
+      '<span class="prd-card__foot mono"><span>PRD + spec · ' + readTime(doc) + '</span><span class="prd-card__go">Read ' + icon("arrow-right") + "</span></span></a></li>";
+  }
+
+  function initPrdCards() {
+    var box = $("#prds .prd-cards");
+    if (!box || !P.docs.length) return;
+    box.innerHTML = '<ul class="prd-grid">' + P.docs.map(prdCard).join("") + "</ul>" +
+      '<p class="prd-more" data-reveal><a class="pill-btn mono" href="' + ROOT + 'prd/index.html">About the template and all PRDs ' + icon("arrow-right") + "</a></p>";
+  }
+
+  function blockHTML(b) {
+    if (b.p) return "<p>" + rich(b.p) + "</p>";
+    if (b.h) return '<h3 class="prd-h display">' + esc(b.h) + "</h3>";
+    if (b.ul) return '<ul class="prd-list">' + b.ul.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul>";
+    if (b.ol) return '<ol class="prd-list prd-list--num">' + b.ol.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ol>";
+    if (b.callout) return '<aside class="prd-callout"><p class="mono">' + esc(b.callout.title) + "</p><p>" + rich(b.callout.text) + "</p></aside>";
+    if (b.table) {
+      var t = b.table;
+      return '<figure class="prd-table"><div class="prd-table__scroll" tabindex="0" role="region" aria-label="' + esc(t.columns.join(", ")) + '"><table><thead><tr>' +
+        t.columns.map(function (c) { return '<th scope="col">' + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        t.rows.map(function (r) {
+          return "<tr>" + r.map(function (c, i) { return i === 0 ? '<th scope="row">' + rich(c) + "</th>" : "<td>" + rich(c) + "</td>"; }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>" + (t.note ? "<figcaption>" + rich(t.note) + "</figcaption>" : "") + "</figure>";
+    }
+    return "";
+  }
+
+  // Part 2: a feature specification in GitHub Spec Kit's template.
+  function specText(t) {
+    return rich(t).replace(/\[NEEDS CLARIFICATION: ([^\]]+)\]/g, '<mark class="needs">Needs clarification: $1</mark>');
+  }
+  function specHTML(sp, d) {
+    var ST = P.specTemplate;
+    function head(i) {
+      return '<h2 class="prd-sec__h" id="' + ST[i].id + '-h"><span class="mono">S' + (i + 1) + '</span><span class="display">' + esc(ST[i].title) + "</span></h2>";
+    }
+    var html = '<div class="spec-intro"><p class="prd-part mono"><span>Part 2</span>Feature specification · GitHub Spec Kit template</p>' +
+      '<h2 class="spec-title display">Feature specification: ' + esc(d.title.split(":")[0]) + "</h2>" +
+      '<dl class="spec-meta">' +
+      [["Feature branch", "<code>" + esc(sp.branch) + "</code>"], ["Created", esc(d.updated)], ["Status", esc(sp.status)], ["Input", "\u201c" + esc(sp.input) + "\u201d"]].map(function (m) {
+        return "<div><dt class=\"mono\">" + m[0] + "</dt><dd>" + m[1] + "</dd></div>";
+      }).join("") + "</dl></div>";
+
+    html += '<section class="prd-sec" id="' + ST[0].id + '" aria-labelledby="' + ST[0].id + '-h">' + head(0) +
+      '<p class="prd-q serif">Prioritized journeys, each testable and valuable on its own</p>' +
+      sp.stories.map(function (st, i) {
+        return '<div class="story"><div class="story__head"><h3 class="display">User story ' + (i + 1) + ": " + esc(st.title) + '</h3><span class="story__p mono">' + esc(st.priority) + "</span></div>" +
+          "<p>" + specText(st.text) + "</p>" +
+          '<p><strong>Why this priority:</strong> ' + specText(st.why) + "</p>" +
+          '<p><strong>Independent test:</strong> ' + specText(st.test) + "</p>" +
+          '<p class="story__label mono">Acceptance scenarios</p><ol class="gwt">' + st.scenarios.map(function (g) {
+            return "<li><span><b>Given</b> " + specText(g[0]) + "</span><span><b>When</b> " + specText(g[1]) + "</span><span><b>Then</b> " + specText(g[2]) + "</span></li>";
+          }).join("") + "</ol></div>";
+      }).join("") +
+      '<h3 class="prd-h display">Edge cases</h3><ul class="prd-list">' + sp.edges.map(function (e) { return "<li>" + specText(e) + "</li>"; }).join("") + "</ul></section>";
+
+    html += '<section class="prd-sec" id="' + ST[1].id + '" aria-labelledby="' + ST[1].id + '-h">' + head(1) +
+      '<p class="prd-q serif">What the system must do, and the things it works with</p>' +
+      '<h3 class="prd-h display">Functional requirements</h3><ul class="req-list">' + sp.frs.map(function (r, i) {
+        return '<li><span class="mono">FR-' + String(i + 1).padStart(3, "0") + "</span><span>" + specText(r).replace(/\b(MUST NOT|MUST)\b/g, "<strong>$1</strong>") + "</span></li>";
+      }).join("") + "</ul>" +
+      '<h3 class="prd-h display">Key entities</h3><dl class="entities">' + sp.entities.map(function (e) {
+        return "<div><dt>" + esc(e[0]) + "</dt><dd>" + specText(e[1]) + "</dd></div>";
+      }).join("") + "</dl></section>";
+
+    html += '<section class="prd-sec" id="' + ST[2].id + '" aria-labelledby="' + ST[2].id + '-h">' + head(2) +
+      '<p class="prd-q serif">Measurable outcomes, the same measures as the PRD</p><ul class="req-list">' + sp.sc.map(function (r, i) {
+        return '<li><span class="mono">SC-' + String(i + 1).padStart(3, "0") + "</span><span>" + specText(r) + "</span></li>";
+      }).join("") + "</ul></section>";
+
+    html += '<section class="prd-sec" id="' + ST[3].id + '" aria-labelledby="' + ST[3].id + '-h">' + head(3) +
+      '<p class="prd-q serif">Defaults this spec relies on</p><ul class="prd-list">' + sp.assumptions.map(function (a) { return "<li>" + specText(a) + "</li>"; }).join("") + "</ul></section>";
+    return html;
+  }
+
+  function initPrdPage() {
+    var slug = document.body.getAttribute("data-slug");
+    var idx = -1;
+    P.docs.forEach(function (d, i) { if (d.slug === slug) idx = i; });
+    if (idx === -1) return;
+    var d = P.docs[idx];
+    var next = P.docs[(idx + 1) % P.docs.length];
+    var main = $("#main");
+    main.style.setProperty("--spot", ACCENT[d.accent]);
+
+    var html =
+      '<header class="cs-head wrap prd-head" data-scene="2">' +
+      '<a class="back mono" href="' + ROOT + 'prd/index.html">' + icon("arrow-left") + " All PRDs</a>" +
+      '<div data-reveal><div class="cs-meta mono"><span>PRD ' + pad2(idx + 1) + "</span><span>" + esc(d.kind) + "</span><span>" + esc(d.updated) + "</span></div>" +
+      '<h1 class="cs-title display prd-title">' + esc(d.title) + "</h1></div>" +
+      '<p class="cs-tagline serif" data-reveal style="--delay:.1s">' + esc(d.subtitle) + "</p>" +
+      '<div class="cs-ctas" data-reveal style="--delay:.16s">' + d.links.map(function (l, i) {
+        return '<a class="btn ' + (i === 0 ? "btn--primary" : "btn--glass") + '" href="' + esc(linkHref(l)) + '"' + (l.external ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" +
+          (l.label === "Source" ? icon("github") + " " : "") + esc(l.label) + " " + icon(l.external ? "arrow-up-right" : "arrow-right", l.external ? "c-mute" : "i-right") + "</a>";
+      }).join("") + "</div></header>";
+
+    html += '<div class="wrap"><dl class="prd-meta" data-reveal>' +
+      [["Owner", D.profile.name], ["Status", d.status], ["Template", "Lenny Rachitsky's PRD"], ["Last updated", d.updated]].map(function (m) {
+        return '<div><dt class="mono">' + m[0] + "</dt><dd>" + esc(m[1]) + "</dd></div>";
+      }).join("") + "</dl>" +
+      '<div class="prd-tldr" data-reveal><p class="mono">TL;DR</p><p>' + rich(d.tldr) + "</p></div></div>";
+
+    var sp = d.spec;
+    var ST = P.specTemplate || [];
+    function tocItem(id, n, title, sub) {
+      return '<li><a href="#' + id + '"><span class="mono">' + n + "</span><span><b>" + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></a></li>";
+    }
+    html += '<div class="wrap prd-body"><nav class="prd-toc" aria-label="Document sections">' +
+      '<p class="mono c-mute">Part 1 · PRD</p><ol>' + P.template.map(function (t, i) { return tocItem(t.id, pad2(i + 1), t.title, t.question); }).join("") + "</ol>" +
+      (sp ? '<p class="mono c-mute prd-toc__part">Part 2 · Spec</p><ol>' + ST.map(function (t, i) { return tocItem(t.id, "S" + (i + 1), t.title); }).join("") + "</ol>" : "") +
+      '</nav><article class="prd-doc">' +
+      '<p class="prd-part mono"><span>Part 1</span>Product requirements · Lenny Rachitsky\'s template</p>' +
+      P.template.map(function (t, i) {
+        return '<section class="prd-sec" id="' + t.id + '" aria-labelledby="' + t.id + '-h">' +
+          '<h2 class="prd-sec__h" id="' + t.id + '-h"><span class="mono">' + pad2(i + 1) + '</span><span class="display">' + esc(t.title) + '</span></h2><p class="prd-q serif">' + esc(t.question) + "</p>" +
+          (d.sections[t.id] || []).map(blockHTML).join("") + "</section>";
+      }).join("") + (sp ? specHTML(sp, d) : "") + "</article></div>";
+
+    html += '<section class="wrap" data-scene="4" style="padding-top:2rem"><a class="next" href="' + prdUrl(next.slug) + '"><span class="next__glow" style="background:' + ACCENT[next.accent] + '"></span>' +
+      '<span class="mono c-mute" style="position:relative">Next PRD</span><span class="next__row"><span class="next__name display">' + esc(next.title) +
+      '</span><span class="next__go">' + icon("arrow-right") + "</span></span><p>" + esc(next.subtitle) + "</p></a></section>";
+
+    main.innerHTML = html;
+    document.title = "PRD: " + d.title + " · " + D.profile.name;
+
+    // Highlight the section being read in the contents list.
+    var links = $$(".prd-toc a", main);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          links.forEach(function (a) {
+            if (a.getAttribute("href") === "#" + en.target.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+          });
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      $$(".prd-sec", main).forEach(function (s) { io.observe(s); });
+    }
+    main.addEventListener("click", function (e) {
+      var a = e.target.closest('.prd-toc a[href^="#"]');
+      if (!a) return;
+      e.preventDefault();
+      var target = document.getElementById(a.getAttribute("href").slice(1));
+      App.scrollTo(target);
+      history.replaceState(null, "", a.getAttribute("href"));
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    });
+    if (location.hash) setTimeout(function () { var t = document.querySelector(location.hash); if (t) App.scrollTo(t); }, 300);
+  }
+
+  function initPrdIndex() {
+    var main = $("#main");
+    main.style.setProperty("--spot", "var(--volt)");
+    main.innerHTML =
+      '<header class="cs-head wrap prd-head" data-scene="2">' +
+      '<a class="back mono" href="' + ROOT + 'index.html#prds">' + icon("arrow-left") + " Home</a>" +
+      '<div data-reveal><div class="cs-meta mono"><span>Product requirements</span><span>' + P.docs.length + " documents</span></div>" +
+      '<h1 class="cs-title display">PRDs</h1></div>' +
+      '<p class="cs-tagline serif" data-reveal style="--delay:.1s">How I decide what to build, how we will know it worked, and how an engineer can test that it does.</p></header>' +
+      '<section class="wrap" style="padding-block:3.5rem 5rem"><ul class="prd-grid">' + P.docs.map(prdCard).join("") + "</ul></section>" +
+      '<section class="wrap" style="padding-bottom:6rem"><div class="split"><div data-reveal><h2 class="cs-label mono" data-index="01"><span>The template</span></h2>' +
+      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem)">Eight questions, <span class="serif gradient">in order</span></p>' +
+      '<p class="c-soft" style="max-width:26rem;line-height:1.7;margin-top:1rem">Every PRD here follows Lenny Rachitsky\'s product requirements template. It forces the problem and the evidence before the solution, and a success measure before a single feature.</p></div>' +
+      '<ol class="principles prd-template">' + P.template.map(function (t, i) {
+        return '<li data-reveal style="--delay:' + i * 0.04 + 's"><h3 class="display"><span class="mono c-mute">' + pad2(i + 1) + "</span> " + esc(t.title) + "</h3><p>" + esc(t.question) + "</p></li>";
+      }).join("") + "</ol></div></section>" +
+      '<section class="wrap" style="padding-bottom:6rem"><div class="split"><div data-reveal><h2 class="cs-label mono" data-index="02"><span>The spec</span></h2>' +
+      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem)">Then make it <span class="serif gradient">testable</span></p>' +
+      '<p class="c-soft" style="max-width:26rem;line-height:1.7;margin-top:1rem">Each PRD is followed by a feature specification in GitHub Spec Kit\'s template. The PRD argues why; the spec turns the answer into user stories with acceptance tests that an engineer, or an AI coding agent, can build and check against. Its success criteria repeat the PRD\'s, so the two never disagree.</p></div>' +
+      '<ol class="principles prd-template">' + [
+        ["User scenarios and testing", "Prioritized user stories (P1 first), each independently testable, with Given, When, Then acceptance scenarios and edge cases."],
+        ["Requirements", "Numbered functional requirements (FR-001) written as MUST statements, and the key entities the feature works with."],
+        ["Success criteria", "Measurable, technology-agnostic outcomes (SC-001), matching the PRD's success measures."],
+        ["Assumptions", "The defaults the spec relies on. Open questions are marked as needing clarification instead of guessed."]
+      ].map(function (t, i) {
+        return '<li data-reveal style="--delay:' + i * 0.04 + 's"><h3 class="display"><span class="mono c-mute">S' + (i + 1) + "</span> " + esc(t[0]) + "</h3><p>" + esc(t[1]) + "</p></li>";
+      }).join("") + "</ol></div></section>";
+    document.title = "PRDs · " + D.profile.name;
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Case study pages (work/*.html)                                       */
   /* ------------------------------------------------------------------ */
 
@@ -1121,6 +1359,10 @@
       '<div class="cs-ctas" data-reveal style="--delay:.16s">' +
       (p.demo ? '<a class="btn btn--primary btn--lg" href="' + esc(p.demo) + '" target="_blank" rel="noopener noreferrer">Open the live demo ' + icon("arrow-up-right") + "</a>" : "") +
       (p.repo ? '<a class="btn ' + (p.demo ? "btn--glass" : "btn--primary") + ' btn--lg" href="' + esc(p.repo) + '" target="_blank" rel="noopener noreferrer">' + icon("github") + " View the source " + icon("arrow-up-right") + "</a>" : "") +
+      (function () {
+        var prd = (window.PRDS ? window.PRDS.docs : []).filter(function (x) { return x.project === p.slug; })[0];
+        return prd ? '<a class="btn btn--glass btn--lg" href="' + ROOT + "prd/" + prd.slug + '.html">' + icon("file-text") + " Read the PRD</a>" : "";
+      })() +
       '<a class="btn btn--glass btn--lg" href="#how">How it is built</a></div></header>';
 
     if (p.cover) {
@@ -1175,6 +1417,8 @@
   function boot() {
     syncLensButtons();
     if (PAGE === "case") initCasePage();
+    if (PAGE === "prd") initPrdPage();
+    if (PAGE === "prds") initPrdIndex();
     initNav();
     initProgress();
     if (PAGE === "home") {
@@ -1183,6 +1427,8 @@
       initImpact();
       initWork();
       initGallery();
+      initDesign();
+      initPrdCards();
       initExperience();
       initSkills();
       initAbout();

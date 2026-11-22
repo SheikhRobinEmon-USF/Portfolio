@@ -33,6 +33,12 @@ images are in the repository, so the site works offline.
   drawer with the overview, what was done, the impact and the tools; arrow keys step through.
 - **Case studies** for PayLineage (with a link to its live demo), Hospital Ops Copilot and ModelROI AI, with
   screenshots and eval tables.
+- **Product requirement documents.** Three PRDs in Lenny Rachitsky's template (Hospital Ops
+  Copilot, PayLineage research and planning, ModelROI AI front-end redesign), each followed by a
+  feature spec in GitHub Spec Kit's template: prioritized user stories with Given/When/Then
+  acceptance scenarios, numbered requirements, success criteria and assumptions. See `prd/`.
+- **UI/UX design.** A section linking to the separate UI/UX portfolio, with all seven products.
+  `/uiux/` redirects there: https://sheikhrobinemon-usf.github.io/Portfolio/uiux/
 - **Private visit analytics.** A cookie-free tracker records page views, sources, scroll
   depth and clicks into your own Firebase project. A dashboard at `/dashboard/` charts them, and
   only your account can sign in to read it. See [ANALYTICS.md](ANALYTICS.md).
@@ -49,6 +55,8 @@ Every word on the site lives in **`assets/js/data.js`**. Edit it, save, and refr
 | `metrics` | The headline numbers in the Impact section |
 | `experience` | Roles and bullets; each bullet lists the lenses it matters to |
 | `caseStudies` | PayLineage, Hospital Ops Copilot and ModelROI AI pages |
+| `design` | The UI/UX design section (end of `data.js`) |
+| `assets/js/prds.js` | The three PRDs and their Spec Kit feature specs |
 | `shipped` | The 23-item case study gallery |
 | `technologies`, `capabilities` | The Toolkit section |
 | `education`, `awards`, `story`, `strengths` | The About section |
@@ -63,9 +71,13 @@ work/paylineage.html           case study
 work/hospital-ops-copilot.html case study
 work/modelroi-ai.html          case study
 404.html                       not-found page for GitHub Pages
+prd/index.html                 PRD library and the two templates
+prd/<slug>.html                one PRD + feature spec per project
+uiux/index.html                redirect to the UI/UX design portfolio
 dashboard/index.html           private analytics dashboard (see ANALYTICS.md)
 assets/css/styles.css          all styles and design tokens
 assets/js/data.js              all content
+assets/js/prds.js              PRD and spec content
 assets/js/main.js              rendering, lens switch, theme, scroll effects, drawer, palette
 assets/js/field.js             WebGL particle field
 assets/js/engine.js            assistant answer engine (search and intent routing)

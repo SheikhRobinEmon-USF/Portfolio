@@ -17,6 +17,7 @@
     <script>(function(){var d=document.documentElement;d.className+=" js";try{var t=localStorage.getItem("theme");d.setAttribute("data-theme",t==="light"?"light":"dark");var l=localStorage.getItem("lens");d.setAttribute("data-lens",l==="fde"||l==="ba"?l:"pm")}catch(e){}})();</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Sheikh Robin Emon","email":"mailto:robinemon13@gmail.com","jobTitle":"AI Product Manager, Forward Deployed AI Engineer, Business Analyst","url":"https://sheikhrobinemon-usf.github.io/Portfolio/","address":{"@type":"PostalAddress","addressLocality":"Tampa","addressRegion":"FL","addressCountry":"US"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"University of South Florida"},{"@type":"CollegeOrUniversity","name":"Independent University, Bangladesh"}],"sameAs":["https://www.linkedin.com/in/sheikh-robin-emon-2807a1146","https://github.com/SheikhRobinEmon-USF"]}</script>
     <script src="assets/js/data.js" defer></script>
+    <script src="assets/js/prds.js" defer></script>
     <script src="assets/js/field.js" defer></script>
     <script src="assets/js/engine.js" defer></script>
     <script src="assets/js/main.js" defer></script>
@@ -42,8 +43,9 @@
         </a>
         <ul class="nav__links">
           <li><a class="nav__link" href="#work">Work</a></li>
+          <li><a class="nav__link" href="#prds">PRDs</a></li>
+          <li><a class="nav__link" href="https://sheikhrobinemon-usf.github.io/UIUXPortfolio/" target="_blank" rel="noopener noreferrer">UI/UX<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg><span class="sr-only"> (opens the design portfolio in a new tab)</span></a></li>
           <li><a class="nav__link" href="#experience">Experience</a></li>
-          <li><a class="nav__link" href="#skills">Skills</a></li>
           <li><a class="nav__link" href="#about">About</a></li>
           <li><a class="nav__link" href="#contact">Contact</a></li>
         </ul>
@@ -67,10 +69,12 @@
     <div class="mobile-menu" id="mobile-menu">
       <ul>
         <li style="--i:0"><a class="display" href="#work">Work<span class="mono c-mute">01</span></a></li>
-        <li style="--i:1"><a class="display" href="#experience">Experience<span class="mono c-mute">02</span></a></li>
-        <li style="--i:2"><a class="display" href="#skills">Skills<span class="mono c-mute">03</span></a></li>
-        <li style="--i:3"><a class="display" href="#about">About<span class="mono c-mute">04</span></a></li>
-        <li style="--i:4"><a class="display" href="#contact">Contact<span class="mono c-mute">05</span></a></li>
+        <li style="--i:1"><a class="display" href="#prds">PRDs<span class="mono c-mute">02</span></a></li>
+        <li style="--i:2"><a class="display" href="https://sheikhrobinemon-usf.github.io/UIUXPortfolio/" target="_blank" rel="noopener noreferrer">UI/UX design <span class="sr-only">(opens in a new tab)</span><span class="mono c-mute">↗</span></a></li>
+        <li style="--i:3"><a class="display" href="#experience">Experience<span class="mono c-mute">04</span></a></li>
+        <li style="--i:4"><a class="display" href="#skills">Skills<span class="mono c-mute">05</span></a></li>
+        <li style="--i:5"><a class="display" href="#about">About<span class="mono c-mute">06</span></a></li>
+        <li style="--i:6"><a class="display" href="#contact">Contact<span class="mono c-mute">07</span></a></li>
       </ul>
       <button type="button" class="mono mobile-menu__search">Search everything</button>
     </div>
@@ -151,11 +155,37 @@
         </div>
       </section>
 
+      <section id="design" class="section">
+        <div class="wrap">
+          <div class="head">
+            <div class="head__main">
+              <p class="eyebrow mono" data-index="04" data-reveal>UI/UX design</p>
+              <h2 class="h2 display" data-reveal>Seven products, <span class="serif gradient">fourteen working apps</span></h2>
+              <p class="lede" data-reveal>My product design portfolio lives on its own site. Every case study ships a complete web app and a native-style mobile app that share the same data.</p>
+            </div>
+          </div>
+          <div class="design"></div>
+        </div>
+      </section>
+
+      <section id="prds" class="section">
+        <div class="wrap">
+          <div class="head">
+            <div class="head__main">
+              <p class="eyebrow mono" data-index="05" data-reveal>Product requirements</p>
+              <h2 class="h2 display" data-reveal>The thinking <span class="serif gradient">before the build</span></h2>
+              <p class="lede" data-reveal>Three PRDs in Lenny Rachitsky's template, each followed by a testable feature spec in GitHub Spec Kit's template: user stories, acceptance scenarios, requirements and success criteria.</p>
+            </div>
+          </div>
+          <div class="prd-cards"></div>
+        </div>
+      </section>
+
       <section id="experience" class="section" data-scene="3">
         <div class="wrap">
           <div class="head">
             <div class="head__main">
-              <p class="eyebrow mono" data-index="04" data-reveal>Experience</p>
+              <p class="eyebrow mono" data-index="06" data-reveal>Experience</p>
               <h2 class="h2 display" data-reveal>Six years, four teams, <span class="serif gradient">two continents</span></h2>
               <p class="lede" data-reveal>From AdTech in Dhaka to AI product work in the Bay Area and hospital research in Tampa. Switch the lens to reorder each role around what you are hiring for.</p>
             </div>
@@ -170,7 +200,7 @@
         <div class="wrap">
           <div class="head">
             <div class="head__main">
-              <p class="eyebrow mono" data-index="05" data-reveal>Toolkit</p>
+              <p class="eyebrow mono" data-index="07" data-reveal>Toolkit</p>
               <h2 class="h2 display" data-reveal>The stack, and the <span class="serif gradient">judgment</span> around it</h2>
             </div>
             <div class="head__aside" data-reveal></div>
@@ -183,7 +213,7 @@
         <div class="wrap">
           <div class="head">
             <div class="head__main">
-              <p class="eyebrow mono" data-index="06" data-reveal>About</p>
+              <p class="eyebrow mono" data-index="08" data-reveal>About</p>
               <h2 class="h2 display" data-reveal>A product manager who <span class="serif gradient">ships the code</span> too</h2>
             </div>
           </div>
@@ -213,7 +243,7 @@
 
       <section id="contact" class="section contact" data-scene="4">
         <div class="wrap">
-          <p class="eyebrow mono" data-index="07" data-reveal>Contact</p>
+          <p class="eyebrow mono" data-index="09" data-reveal>Contact</p>
           <h2 class="contact__title display" data-reveal>
             <span class="sr-only">Let's take it to production.</span>
             <span aria-hidden="true">
