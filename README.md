@@ -31,8 +31,10 @@ images are in the repository, so the site works offline.
   `⌘J` / `Ctrl J` opens the assistant.
 - **Case study gallery.** 23 pieces of shipped work, filterable by category. Each card opens a
   drawer with the overview, what was done, the impact and the tools; arrow keys step through.
-- **Case studies** for PayLineage (with a link to its live demo), Hospital Ops Copilot and ModelROI AI, with
-  screenshots and eval tables.
+- **Nine-project index and seven case studies.** The reference set: PayLineage, Venture Decision OS,
+  Hospital Ops Copilot, PathStory, PrismLab, FeedCraft and ModelROI AI, each with screenshots, eval
+  tables, honest limits and links to the source and any live demo, plus this site and the UI/UX
+  portfolio.
 - **Product requirement documents.** Three PRDs in Lenny Rachitsky's template (Hospital Ops
   Copilot, PayLineage research and planning, ModelROI AI front-end redesign), each followed by a
   feature spec in GitHub Spec Kit's template: prioritized user stories with Given/When/Then
@@ -54,7 +56,8 @@ Every word on the site lives in **`assets/js/data.js`**. Edit it, save, and refr
 | `profile` | Name, links, location, summaries for each lens, organizations |
 | `metrics` | The headline numbers in the Impact section |
 | `experience` | Roles and bullets; each bullet lists the lenses it matters to |
-| `caseStudies` | PayLineage, Hospital Ops Copilot and ModelROI AI pages |
+| `caseStudies` | The seven project case study pages |
+| `projectIndex` | The nine-project index at the top of Selected work (end of `data.js`) |
 | `design` | The UI/UX design section (end of `data.js`) |
 | `assets/js/prds.js` | The three PRDs and their Spec Kit feature specs |
 | `shipped` | The 23-item case study gallery |
@@ -67,9 +70,7 @@ Images go in `assets/img/`. Screenshots for the case studies are in `assets/img/
 
 ```
 index.html                     home page
-work/paylineage.html           case study
-work/hospital-ops-copilot.html case study
-work/modelroi-ai.html          case study
+work/<slug>.html               one case study per project (seven)
 404.html                       not-found page for GitHub Pages
 prd/index.html                 PRD library and the two templates
 prd/<slug>.html                one PRD + feature spec per project

@@ -296,7 +296,7 @@ window.PORTFOLIO = {
         },
         {
           "title": "AI engineering projects",
-          "text": "Built PayLineage, Hospital Ops Copilot and ModelROI AI as independent open-source projects, and co-develop Clearline, an agentic RAG assistant that classifies apparel into HTS codes.",
+          "text": "Built seven independent open-source AI and product projects: PayLineage (fintech payment controls), Venture Decision OS (evidence-first venture research), Hospital Ops Copilot (grounded hospital benchmarking), PathStory (consent-aware product analytics), PrismLab (public-data storytelling), FeedCraft (explainable recommendations) and ModelROI AI (model evaluation).",
           "lens": [
             "fde"
           ]
@@ -574,6 +574,7 @@ window.PORTFOLIO = {
       "summary": "A fintech payment control layer that stops AI accounts payable agents from paying unverified or unauthorized beneficiaries. Invoice and email content can never become payment authority, even when the model is fully manipulated and a person clicks approve.",
       "accent": "volt",
       "repo": "https://github.com/SheikhRobinEmon-USF/Paylineage",
+      "followups": ["How does PayLineage stop a changed bank account?", "What were the PayLineage eval results?", "Is there a live demo of PayLineage?"],
       "demo": "https://sheikhrobinemon-usf.github.io/Paylineage/",
       "url": "sheikhrobinemon-usf.github.io/Paylineage",
       "cover": {
@@ -786,6 +787,229 @@ window.PORTFOLIO = {
       "screenshotNote": "Screenshots come from the public demo, which runs the real policy.wasm in your browser and replays recordings from the Python system."
     },
     {
+      "slug": "venture-decision-os",
+      "name": "Venture Decision OS",
+      "kind": "Independent open-source project",
+      "year": "2026",
+      "tagline": "Know what the evidence says, what it doesn't say, and what to test next.",
+      "summary": "An evidence-first venture research workbench. Give it a business idea, a market (United States and Bangladesh) and constraints; it keeps sourced facts apart from assumptions, lets independent AI reviewers disagree in the open, runs deterministic economics in the right currency, locks forecasts you cannot quietly rewrite, and produces a decision you can audit.",
+      "accent": "iris",
+      "repo": "https://github.com/SheikhRobinEmon-USF/VentureDecisionOS",
+      "cover": {
+        "src": "assets/img/projects/vdo-landing.webp",
+        "alt": "Venture Decision OS landing page with the featured ClinicFlow venture, its verified and hypothesis claim counts, and the seven workspaces",
+        "caption": "Seven workspaces, one evidence trail: from idea to an auditable decision"
+      },
+      "shots": [
+        {
+          "src": "assets/img/projects/vdo-research.webp",
+          "alt": "Research Dossier for a fictional venture with claim counts, a verification donut and a materiality treemap",
+          "caption": "Research Dossier: claims by verification state, weighted by how much they matter"
+        },
+        {
+          "src": "assets/img/projects/vdo-review.webp",
+          "alt": "AI Review Board showing role-separated reviewers, agreement on supported claims and a verdict heat map",
+          "caption": "AI Review Board: independent reviewers, audited citations and dissent kept visible"
+        },
+        {
+          "src": "assets/img/projects/vdo-economics.webp",
+          "alt": "Economics Lab comparing the United States and Bangladesh with a world map and indicator bars",
+          "caption": "Economics Lab: official World Bank indicators, FX kept apart from PPP"
+        },
+        {
+          "src": "assets/img/projects/vdo-simulator.webp",
+          "alt": "Venture Simulator with a 24-month cash projection, break-even and capacity breakpoints",
+          "caption": "Venture Simulator: change an assumption and watch the plan move"
+        },
+        {
+          "src": "assets/img/projects/vdo-decision.webp",
+          "alt": "Decision Room with decision gates, readiness and the recommended next experiment",
+          "caption": "Decision Room: gates, readiness and the next experiment, exportable as Markdown or JSON"
+        },
+        {
+          "src": "assets/img/projects/vdo-provenance.webp",
+          "alt": "Claim provenance drawer showing the World Bank source, retrieval time, snapshot hash and verification",
+          "caption": "Every number opens its provenance: source, retrieval time and snapshot digest"
+        },
+        {
+          "src": "assets/img/projects/vdo-charts.webp",
+          "alt": "Research charts: verification donut and materiality treemap",
+          "caption": "A validated chart palette across all seven workspaces"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Workspaces",
+          "value": "7"
+        },
+        {
+          "label": "Markets",
+          "value": "US and Bangladesh"
+        },
+        {
+          "label": "Reviewer failures caught",
+          "value": "20 of 20"
+        },
+        {
+          "label": "Backend tests",
+          "value": "74 passing"
+        }
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "DuckDB",
+        "Ollama",
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS v4",
+        "ECharts",
+        "React Aria",
+        "Zod",
+        "Playwright",
+        "Docker"
+      ],
+      "problem": "AI can write a persuasive market report in seconds, and that is the problem: sourced facts, guesses and invented numbers arrive in the same confident voice. Founders and product teams then decide on a document nobody can audit. Venture Decision OS separates what is known from what is assumed, and refuses to compute a number when an input is missing.",
+      "features": [
+        {
+          "title": "Seven workspaces",
+          "text": "Idea Discovery, Research Dossier, AI Review Board, Economics Lab, Venture Simulator, Validation and Forecasts, and Decision Room, all sharing one evidence trail."
+        },
+        {
+          "title": "Facts apart from assumptions",
+          "text": "Every claim is verified, a hypothesis, contradicted or unverified. Official indicators come from a pinned World Bank snapshot with retrieval time and SHA-256 digests."
+        },
+        {
+          "title": "Reviewers that may disagree",
+          "text": "Role-separated model reviewers critique the same evidence. Citations are audited in code, and one model family is labelled limited independence rather than counted as agreement."
+        },
+        {
+          "title": "Economics in the right units",
+          "text": "A deterministic 6 to 24 month engine with break-even, sensitivity and capacity breakpoints. FX and PPP are kept apart, and the same engine runs in Python and TypeScript."
+        },
+        {
+          "title": "Forecasts you cannot rewrite",
+          "text": "Date-bounded forecasts are locked in a hash chain with append-only database triggers. Outcomes are separate records, and probabilities stay labelled uncalibrated."
+        },
+        {
+          "title": "Many ventures at once",
+          "text": "A sidebar of every venture, most recent first, with search, rename and delete. Each venture keeps its own claims, scenarios, reviews and decisions."
+        }
+      ],
+      "principles": [
+        {
+          "concern": "Invented sources",
+          "approach": "Models may extract and critique, but never create a source, calculated figure, evidence grade or probability. Citations are checked against stored snapshots."
+        },
+        {
+          "concern": "False consensus",
+          "approach": "Agreement is reported only on materially supported claims, and critical conflicts stay open whatever the aggregate score."
+        },
+        {
+          "concern": "Missing inputs",
+          "approach": "The market model refuses to compute when an input is missing, instead of filling the gap with a plausible number."
+        },
+        {
+          "concern": "Hindsight",
+          "approach": "Forecasts are hash-chained before the outcome is known; changes create a new version, never an edit."
+        },
+        {
+          "concern": "Honest demo",
+          "approach": "The public build labels every page: recorded research, authored synthetic reviews, fictional ventures, local calculations only."
+        }
+      ],
+      "evals": [
+        {
+          "title": "Release checks",
+          "note": "Run on 29 and 30 November 2026. The reviewer suite is 20 synthetic evidence bundles, each scripting one failure (invented citation, prompt injection, malformed output, contradiction) that the pipeline must catch.",
+          "columns": [
+            "Suite",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Synthetic reviewer failure cases",
+              "20 of 20 caught"
+            ],
+            [
+              "Backend tests (Python)",
+              "74 passed"
+            ],
+            [
+              "Parity, contract and web tests",
+              "65 passed"
+            ],
+            [
+              "End-to-end browser tests",
+              "16 passed"
+            ],
+            [
+              "Secret scan, repository and bundle",
+              "0 findings"
+            ]
+          ],
+          "highlight": 0
+        },
+        {
+          "title": "Lighthouse, public demo",
+          "note": "Lighthouse 13 mobile preset with simulated throttling, measured before the chart layer was added. Accessibility and best practices hit 100 everywhere; performance meets the 90 target on the landing page only.",
+          "columns": [
+            "Page",
+            "Performance",
+            "Accessibility",
+            "Best practices"
+          ],
+          "rows": [
+            [
+              "Landing",
+              "91",
+              "100",
+              "100"
+            ],
+            [
+              "Research",
+              "83",
+              "100",
+              "100"
+            ],
+            [
+              "Review",
+              "83",
+              "100",
+              "100"
+            ],
+            [
+              "Economics",
+              "75",
+              "100",
+              "100"
+            ],
+            [
+              "Simulator",
+              "62",
+              "100",
+              "100"
+            ],
+            [
+              "Decision",
+              "79",
+              "100",
+              "100"
+            ]
+          ],
+          "highlight": 0
+        }
+      ],
+      "limits": "Ventures are fictional and their internal assumptions are simulated. Review rounds in the demo are authored fixtures; a real Ollama review run has not been recorded yet. Success probability is deliberately not computed. Census, BLS, IMF and Bangladesh government sources are not connected. Not financial, legal or investment advice.",
+      "followups": [
+        "How does Venture Decision OS stop invented sources?",
+        "What were the Venture Decision OS test results?",
+        "What are the limits of Venture Decision OS?"
+      ]
+    },
+    {
       "slug": "hospital-ops-copilot",
       "name": "Hospital Ops Copilot",
       "kind": "Independent open-source project",
@@ -794,6 +1018,9 @@ window.PORTFOLIO = {
       "summary": "An open-source benchmarking platform over public CMS cost reports for 6,264 US hospitals, with 19 KPIs, opportunity sizing and a local tool-calling LLM copilot evaluated across models for accuracy, grounding and latency.",
       "accent": "aqua",
       "repo": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot",
+      "demo": "https://sheikhrobinemon-usf.github.io/Hospital-Ops-Copilot/",
+      "url": "sheikhrobinemon-usf.github.io/Hospital-Ops-Copilot",
+      "followups": ["How is the copilot kept from hallucinating?", "Which model scored best in the evals?", "What are the limits of Hospital Ops Copilot?"],
       "cover": {
         "src": "assets/img/projects/hoc-overview.webp",
         "alt": "Hospital Ops Copilot dashboard showing a hospital overview with KPI tiles and a docked AI copilot",
@@ -999,6 +1226,513 @@ window.PORTFOLIO = {
       "limits": "Cost reports are unaudited and filed per hospital, there is no case mix index so cost per case is not acuity-adjusted, and operating margin counts only patient revenue. Benchmarks show where to look, not what to cut. An independent project on public CMS data, not affiliated with CMS or any hospital."
     },
     {
+      "slug": "pathstory",
+      "name": "PathStory",
+      "kind": "Independent open-source project",
+      "year": "2026",
+      "tagline": "Product analytics that shows its working.",
+      "summary": "A consent-aware analytics workspace for your own websites and apps. Create a project, configure collection, verify each event as it arrives, and analyze funnels, paths and retention, with every number linked to the events, window and rule version behind it.",
+      "accent": "aqua",
+      "repo": "https://github.com/SheikhRobinEmon-USF/PathStory-UserJourney",
+      "demo": "https://sheikhrobinemon-usf.github.io/PathStory-UserJourney/",
+      "url": "sheikhrobinemon-usf.github.io/PathStory-UserJourney",
+      "cover": {
+        "src": "assets/img/projects/pathstory-overview.webp",
+        "alt": "PathStory journey overview: a four-step checkout funnel at 29.5% conversion with step evidence for the cart drop-off",
+        "caption": "Journey overview: conversion with the evidence behind each drop-off"
+      },
+      "shots": [
+        {
+          "src": "assets/img/projects/pathstory-funnels.webp",
+          "alt": "Funnel builder with steps, conversion window and the resulting step counts",
+          "caption": "Funnels: define the steps, unit and window, then read the counts"
+        },
+        {
+          "src": "assets/img/projects/pathstory-paths.webp",
+          "alt": "Journey paths graph around the checkout started event",
+          "caption": "Paths: what users do before and after a chosen moment"
+        },
+        {
+          "src": "assets/img/projects/pathstory-retention.webp",
+          "alt": "Retention cohort table by day",
+          "caption": "Retention by cohort, in UTC"
+        },
+        {
+          "src": "assets/img/projects/pathstory-stories.webp",
+          "alt": "Evidence story with query window, rule version, counts and alternative explanations",
+          "caption": "Evidence stories: a pinned, exportable fact snapshot"
+        },
+        {
+          "src": "assets/img/projects/pathstory-events.webp",
+          "alt": "Event debugger listing accepted events and the payload of one event",
+          "caption": "Event debugger: the accepted payload, receive time and schema revision"
+        },
+        {
+          "src": "assets/img/projects/pathstory-sdk.webp",
+          "alt": "SDK quickstart with project configuration and install code",
+          "caption": "SDK quickstart: configure, install, verify the first event"
+        },
+        {
+          "src": "assets/img/projects/pathstory-store.webp",
+          "alt": "Sample store with analytics off until the visitor opts in",
+          "caption": "Sample store: analytics stays off until consent"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Demo checkout conversion",
+          "value": "29.5%"
+        },
+        {
+          "label": "Ingest p95",
+          "value": "147.9 ms"
+        },
+        {
+          "label": "Million-event funnel p95",
+          "value": "2.29 s"
+        },
+        {
+          "label": "Release gates passed",
+          "value": "13 of 14"
+        }
+      ],
+      "stack": [
+        "TypeScript",
+        "Next.js 16",
+        "React 19",
+        "Tailwind CSS v4",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "SQLAlchemy",
+        "Alembic",
+        "JSON Schema",
+        "Docker Compose",
+        "Playwright",
+        "Vitest"
+      ],
+      "problem": "A product analyst can see a checkout rate without knowing which events counted, how the window was chosen, or whether a drop-off is real behavior or broken instrumentation. A developer can see a successful request without knowing which fields passed validation. PathStory makes both visible from the same workspace.",
+      "features": [
+        {
+          "title": "Projects for your own apps",
+          "text": "Create a project, enable its origins and copy the SDK configuration. Browser projects run entirely on the device; a local collector stores events in PostgreSQL."
+        },
+        {
+          "title": "Verify the first event",
+          "text": "The event debugger shows each accepted payload, its receive time and schema revision, and opens the exact test receipt."
+        },
+        {
+          "title": "Funnels, paths and retention",
+          "text": "Ordered funnels with conversion windows, a path graph around any anchor event, and cohort retention, all with a semantic table beside each chart."
+        },
+        {
+          "title": "Evidence stories",
+          "text": "Every story records the query window, unit, rule version, source watermark and alternative explanations. Pin it, annotate it, export it as aggregate JSON."
+        },
+        {
+          "title": "Consent by design",
+          "text": "Analytics stays off until a visitor opts in. Withdrawing consent clears pending activity, and free text such as checkout notes never enters the SDK."
+        },
+        {
+          "title": "Deletion that propagates",
+          "text": "Deleting a subject removes raw, consent and derived records, and invalidates the report snapshots they affected."
+        }
+      ],
+      "principles": [
+        {
+          "concern": "Trustworthy counts",
+          "approach": "Golden funnel and path fixtures are calculated independently and asserted in both TypeScript and PostgreSQL."
+        },
+        {
+          "concern": "Late and repeated events",
+          "approach": "Ingestion is tested with 1,000 late and repeated inputs; duplicates are removed, not double-counted."
+        },
+        {
+          "concern": "Tenant isolation",
+          "approach": "Receipts and reports are scoped by project, tenant and role, verified against PostgreSQL."
+        },
+        {
+          "concern": "Privacy",
+          "approach": "Consent-first SDK, redaction, pseudonymous IDs, retention sweeps and subject deletion."
+        },
+        {
+          "concern": "Honest performance",
+          "approach": "Targets are set before measuring; the one that was missed is published as missed."
+        }
+      ],
+      "evals": [
+        {
+          "title": "Measured performance",
+          "note": "Synthetic load on a 3-CPU cloud executor with PostgreSQL 17 in Docker and one Uvicorn process. The funnel fixture uses complete sessions so the expected count is exact; it does not estimate real conversion.",
+          "columns": [
+            "Workload",
+            "p50",
+            "p95",
+            "Against target"
+          ],
+          "rows": [
+            [
+              "HTTP ingest, 50 events per request, 4 concurrent",
+              "104.3 ms",
+              "147.9 ms",
+              "Met (under 250 ms)"
+            ],
+            [
+              "Indexed funnel over 1,000,000 events",
+              "2,243 ms",
+              "2,294 ms",
+              "Missed (over 2 s)"
+            ]
+          ],
+          "highlight": 0
+        }
+      ],
+      "limits": "All demo data is synthetic and demonstrates calculation and UX behavior, not real customer behavior or product impact. The indexed million-event funnel missed its 2-second target. Browsers without Web Locks use best-effort synchronization across tabs. Real collection needs a separately deployed collector.",
+      "followups": [
+        "How does PathStory handle consent?",
+        "What were the PathStory performance results?",
+        "Is there a live demo of PathStory?"
+      ]
+    },
+    {
+      "slug": "prismlab",
+      "name": "PrismLab",
+      "kind": "Independent open-source project",
+      "year": "2026",
+      "tagline": "Five questions. Public data. Evidence one click away.",
+      "summary": "A collection of five interactive data studies about electricity, climate, connectivity, transit and earthquakes, plus a local-first dataset studio. Each case pairs an explorable dashboard with findings, a conclusion, source notes, shareable filters and CSV export.",
+      "accent": "volt",
+      "repo": "https://github.com/SheikhRobinEmon-USF/PrismLab-DV",
+      "demo": "https://sheikhrobinemon-usf.github.io/PrismLab-DV/",
+      "url": "sheikhrobinemon-usf.github.io/PrismLab-DV",
+      "cover": {
+        "src": "assets/img/projects/prism-collection.webp",
+        "alt": "PrismLab collection page: Five questions, public data, with Grid Atlas featured at 42.5% clean electricity in 2025",
+        "caption": "The collection: five studies, each built around one question"
+      },
+      "shots": [
+        {
+          "src": "assets/img/projects/prism-grid.webp",
+          "alt": "Grid Atlas dashboard on the global power transition with timeline playback and CSV export",
+          "caption": "Grid Atlas: where clean electricity is replacing fossil power (Ember)"
+        },
+        {
+          "src": "assets/img/projects/prism-warming.webp",
+          "alt": "A hotter planet dashboard with global temperature anomalies",
+          "caption": "A hotter planet: global surface temperature anomalies (NASA GISTEMP)"
+        },
+        {
+          "src": "assets/img/projects/prism-divide.webp",
+          "alt": "The digital divide dashboard with internet adoption by economy",
+          "caption": "The digital divide: internet adoption by economy (World Bank, ITU)"
+        },
+        {
+          "src": "assets/img/projects/prism-transit.webp",
+          "alt": "New York rides again dashboard comparing transit recovery by mode",
+          "caption": "New York rides again: recovery across transit modes (MTA Open Data)"
+        },
+        {
+          "src": "assets/img/projects/prism-seismic.webp",
+          "alt": "The seismic atlas dashboard with large earthquakes by magnitude",
+          "caption": "The seismic atlas: where large earthquakes are recorded (USGS)"
+        },
+        {
+          "src": "assets/img/projects/prism-studio.webp",
+          "alt": "PrismLab dataset studio landing with example datasets",
+          "caption": "Dataset studio: bring a CSV or Parquet file and build an evidence-linked story"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Interactive studies",
+          "value": "5"
+        },
+        {
+          "label": "Public data sources",
+          "value": "Ember, NASA, World Bank, MTA, USGS"
+        },
+        {
+          "label": "Browser tests",
+          "value": "26 passing"
+        },
+        {
+          "label": "Known vulnerabilities",
+          "value": "0"
+        }
+      ],
+      "stack": [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "ECharts",
+        "DuckDB-Wasm",
+        "Web Workers",
+        "IndexedDB",
+        "Zod",
+        "Playwright",
+        "axe-core"
+      ],
+      "problem": "A chart can show a pattern in a second, but readers rarely see which rows produced it, how missing values were handled, or whether the source changed after a note was written. PrismLab keeps the reader close to the evidence: every view can be filtered, shared, traced and exported.",
+      "features": [
+        {
+          "title": "Five research cases",
+          "text": "Electricity transition, global warming, the digital divide, New York transit recovery and large earthquakes, each with findings, a conclusion and stated limitations."
+        },
+        {
+          "title": "Linked, shareable views",
+          "text": "Guided presets, linked selections, timeline playback and filters that live in the URL, so a link reproduces exactly what you saw."
+        },
+        {
+          "title": "Evidence inspector",
+          "text": "Selecting a mark narrows the contributing rows; a captioned data table gives the same path by keyboard."
+        },
+        {
+          "title": "Local-first studio",
+          "text": "Import CSV or Parquet into DuckDB-Wasm in a worker, profile it, query it with validated contracts, and chart it, all in the browser."
+        },
+        {
+          "title": "Revision-aware stories",
+          "text": "Storyboard cards keep the data digest, query, aggregate and denominator, and warn when the underlying data changes."
+        },
+        {
+          "title": "Works offline",
+          "text": "Versioned offline caches keep the studies readable without a connection and refresh mutable files when online."
+        }
+      ],
+      "principles": [
+        {
+          "concern": "Reproducibility",
+          "approach": "Each figure can be reproduced from the source bytes with the published query definition."
+        },
+        {
+          "concern": "Honest comparisons",
+          "approach": "Comparisons use complete filter states and missing-value handling, and describe differences without assigning causes."
+        },
+        {
+          "concern": "Accessibility",
+          "approach": "Keyboard-accessible chart data, reduced motion, and axe checks at 320 to 1440 px."
+        },
+        {
+          "concern": "Source transparency",
+          "approach": "Every case links its public source, methodology and limitations."
+        }
+      ],
+      "evals": [
+        {
+          "title": "Release verification",
+          "note": "Production export at the GitHub Pages base path, Chromium only. Safari and multi-device performance are not yet verified.",
+          "columns": [
+            "Check",
+            "Result"
+          ],
+          "rows": [
+            [
+              "SQL and serialization tests",
+              "26 passed"
+            ],
+            [
+              "Chromium browser tests",
+              "26 passed"
+            ],
+            [
+              "Accessibility (axe) at 320 px",
+              "Passed"
+            ],
+            [
+              "Production dependency audit",
+              "0 vulnerabilities"
+            ]
+          ],
+          "highlight": 0
+        }
+      ],
+      "limits": "Datasets are snapshots, not live feeds. Safari, Lighthouse and multi-device performance are unverified. Large or wide files can hit browser memory limits before the import caps. The retail example is fictional; the earthquake sample cannot show historical changes in overall incidence.",
+      "followups": [
+        "Tell me about PrismLab",
+        "How does PrismLab keep charts honest?",
+        "Is there a live demo of PrismLab?"
+      ]
+    },
+    {
+      "slug": "feedcraft",
+      "name": "FeedCraft",
+      "kind": "Independent open-source project",
+      "year": "2026",
+      "tagline": "A recommendation lab you can watch change its mind.",
+      "summary": "A recommendation lab for short clips. Pick a profile, react to clips in the screening room, and watch the feed reorder, then open the Control Room to see why each clip ranked where it did, compare three recommenders on real MovieLens ratings, and replay a session under two ranking policies.",
+      "accent": "aqua",
+      "repo": "https://github.com/SheikhRobinEmon-USF/FeedCraft-CRS",
+      "cover": {
+        "src": "assets/img/projects/feedcraft-home.webp",
+        "alt": "FeedCraft discovery feed with a featured clip and the up-next queue",
+        "caption": "The discovery feed: every reaction changes what comes next"
+      },
+      "shots": [
+        {
+          "src": "assets/img/projects/feedcraft-why.webp",
+          "alt": "Rank Inspector with a score breakdown for the top clip and the ranked results",
+          "caption": "Rank Inspector: the exact score contributions behind each position"
+        },
+        {
+          "src": "assets/img/projects/feedcraft-eval.webp",
+          "alt": "Evaluation page comparing popularity, itemKNN and implicit ALS on MovieLens 100K",
+          "caption": "Evaluation: three baselines on a time-based MovieLens 100K split"
+        },
+        {
+          "src": "assets/img/projects/feedcraft-sim.webp",
+          "alt": "Policy Simulator with catalog responsiveness scenarios",
+          "caption": "Policy Simulator: how preferences and feedback move the top 10"
+        },
+        {
+          "src": "assets/img/projects/feedcraft-catalog.webp",
+          "alt": "Clip catalog with genres and a searchable list",
+          "caption": "102 original simulated clips across ten genres, all captioned"
+        },
+        {
+          "src": "assets/img/projects/feedcraft-watch1.webp",
+          "alt": "Screening room playing a clip with related clips",
+          "caption": "The screening room: like, skip and save with keys or swipes"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Playable clips",
+          "value": "102 in 10 genres"
+        },
+        {
+          "label": "Best held-out nDCG@10",
+          "value": "0.184 (ALS)"
+        },
+        {
+          "label": "Ratings evaluated",
+          "value": "100,000"
+        },
+        {
+          "label": "Baselines compared",
+          "value": "3"
+        }
+      ],
+      "stack": [
+        "Python",
+        "NumPy",
+        "SciPy",
+        "FastAPI",
+        "SQLite",
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS v4",
+        "ECharts",
+        "Motion",
+        "Playwright",
+        "Docker",
+        "FFmpeg"
+      ],
+      "problem": "Recommendation feeds feel like black boxes: users cannot see why something appeared, and teams often judge a recommender on one offline number. FeedCraft shows both sides: an explainable feed that responds to feedback, and an honest offline evaluation that keeps simulated behavior and real ratings apart.",
+      "features": [
+        {
+          "title": "An interactive screening room",
+          "text": "Three fictional profiles, swipe or arrow-key navigation, likes, dislikes and saves. Refresh and the playlist reorders from your feedback."
+        },
+        {
+          "title": "Explainable ranking",
+          "text": "The Rank Inspector shows candidate filters, removal reasons and the additive score trace, so the final score is exactly the sum of its parts."
+        },
+        {
+          "title": "Exploration you can tune",
+          "text": "Freeze the candidate pool and move the exploration slider to compare rankings, with a greedy diversity penalty on repeated genres."
+        },
+        {
+          "title": "Three real baselines",
+          "text": "Popularity, itemKNN and weighted implicit ALS on MovieLens 100K with a leakage-checked temporal split, selected on validation."
+        },
+        {
+          "title": "Policy replay",
+          "text": "Replay one fictional session against two ranking policies and download the exact policies, events, results and metrics as JSON."
+        },
+        {
+          "title": "Optional local API",
+          "text": "A loopback FastAPI service with session capabilities, idempotent events and synthetic ALS, with a rules fallback when feedback is thin."
+        }
+      ],
+      "principles": [
+        {
+          "concern": "Leakage",
+          "approach": "Global time cutoffs at the 70th and 85th percentiles, with three leakage checks; models are selected on validation, never on test."
+        },
+        {
+          "concern": "Small samples",
+          "approach": "Cohort sizes are reported, and a 1,000-resample bootstrap gives a 95% interval for nDCG."
+        },
+        {
+          "concern": "Real versus simulated",
+          "approach": "MovieLens measures ranking on historical ratings; the clip catalog only measures how the policy responds. The two are never mixed."
+        },
+        {
+          "concern": "Licensing",
+          "approach": "Raw MovieLens data stays local; the repository ships only aggregate results and original, labelled simulated clips."
+        }
+      ],
+      "evals": [
+        {
+          "title": "MovieLens 100K, held-out test",
+          "note": "69,997 train, 15,003 validation and 15,000 test ratings on a global time split; 76 eligible viewers in test. Popularity led on validation (nDCG@10 0.124) and was the selected model; ALS scored highest on test.",
+          "columns": [
+            "Model",
+            "Test nDCG@10"
+          ],
+          "rows": [
+            [
+              "Popularity",
+              "0.155"
+            ],
+            [
+              "itemKNN",
+              "0.160"
+            ],
+            [
+              "Implicit ALS",
+              "0.184"
+            ]
+          ],
+          "highlight": 2
+        },
+        {
+          "title": "Catalog responsiveness",
+          "note": "Fixed candidate pools in the 102-clip catalog; how many top-10 clips match the signal before and after it is applied.",
+          "columns": [
+            "Signal",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "Architecture preference",
+              "1 of 10",
+              "9 of 10"
+            ],
+            [
+              "Travel preference",
+              "2 of 10",
+              "9 of 10"
+            ],
+            [
+              "Technology feedback (liked clips excluded)",
+              "2 of 10",
+              "6 of 10"
+            ]
+          ],
+          "highlight": 0
+        }
+      ],
+      "limits": "MovieLens 100K is an older explicit-rating sample, and filtering shrinks the evaluation cohort. The clips are simulated, so there is no watch-time or engagement measurement. The API is a single-node loopback demo; a hosted multi-user service, neural rankers and live experiments are out of scope. The public demo is not yet deployed.",
+      "followups": [
+        "How does FeedCraft rank clips?",
+        "What were the FeedCraft evaluation results?",
+        "What are the limits of FeedCraft?"
+      ]
+    },
+    {
       "slug": "modelroi-ai",
       "name": "ModelROI AI",
       "kind": "Independent open-source project",
@@ -1007,6 +1741,7 @@ window.PORTFOLIO = {
       "summary": "An open-source evaluation studio that runs up to five models on identical prompts or benchmark cases, has an independent judge model grade every answer, and only ranks models that clear a minimum bar.",
       "accent": "iris",
       "repo": "https://github.com/SheikhRobinEmon-USF/Model-ROI-AI",
+      "followups": ["How does ModelROI rank models?", "How are answers graded?", "What are the limits of ModelROI AI?"],
       "cover": {
         "src": "assets/img/projects/roi-prompt-lab.webp",
         "alt": "ModelROI prompt lab comparing several model answers side by side",
@@ -2364,3 +3099,16 @@ window.PORTFOLIO.design = {
     { slug: "stays", name: "ROAM", category: "Slow travel and stays", line: "Range calendar, linked map and list, price histogram, booking and wishlists." }
   ]
 };
+
+/* The reference set: every project maintained for this portfolio, in one index. */
+window.PORTFOLIO.projectIndex = [
+  { name: "Hospital Ops Copilot", area: "Healthcare AI", line: "Grounded copilot for hospital financial benchmarking on CMS data", slug: "hospital-ops-copilot" },
+  { name: "ModelROI AI", area: "LLM evaluation", line: "Compare models on quality, speed, reliability and cost per success", slug: "modelroi-ai" },
+  { name: "PayLineage", area: "Fintech, AI security", line: "Stops AI payables agents from paying attackers", slug: "paylineage" },
+  { name: "Venture Decision OS", area: "Venture research", line: "Evidence-first idea research, review and economics", slug: "venture-decision-os" },
+  { name: "PrismLab", area: "Data visualization", line: "Five interactive studies on public data", slug: "prismlab" },
+  { name: "FeedCraft", area: "Recommender systems", line: "Explainable recommendations, measured on MovieLens", slug: "feedcraft" },
+  { name: "PathStory", area: "Product analytics", line: "Consent-aware funnels, paths and retention", slug: "pathstory" },
+  { name: "AI and product portfolio", area: "This site", line: "Zero-dependency HTML, CSS, JavaScript and WebGL", repo: "https://github.com/SheikhRobinEmon-USF/Portfolio", here: true },
+  { name: "UI/UX design portfolio", area: "Product design", line: "Seven case studies with fourteen working web and mobile apps", href: "#design", repo: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio", demo: "https://sheikhrobinemon-usf.github.io/UIUXPortfolio/" }
+];

@@ -514,9 +514,30 @@
       '<img src="' + img(shot.src) + '" alt="' + esc(shot.alt) + '" width="1800" height="1125"' + (eager ? "" : ' loading="lazy"') + ' decoding="async"></div>';
   }
 
+  function projectIndexHTML() {
+    var list = D.projectIndex || [];
+    if (!list.length) return "";
+    return '<ol class="pindex" data-reveal aria-label="All nine projects">' + list.map(function (x, i) {
+      var cs = x.slug ? D.caseStudies.filter(function (c) { return c.slug === x.slug; })[0] : null;
+      var href = cs ? workUrl(cs.slug) : x.href ? homeUrl(x.href) : x.repo;
+      var demo = cs ? cs.demo : x.demo;
+      var repo = cs ? cs.repo : x.repo;
+      var tags = (demo ? '<span class="pindex__tag is-live">Live</span>' : "") + (x.here ? '<span class="pindex__tag is-live">You are here</span>' : "");
+      return '<li><a class="pindex__main" href="' + esc(href) + '"' + (x.here ? ' target="_blank" rel="noopener noreferrer"' : "") + '><span class="pindex__n mono">' + pad2(i + 1) + '</span>' +
+        '<span class="pindex__text"><b class="display">' + esc(x.name) + "</b><small>" + esc(x.line) + "</small></span>" +
+        '<span class="pindex__area mono">' + esc(x.area) + "</span>" + tags + "</a>" +
+        '<span class="pindex__links">' +
+        (demo ? '<a href="' + esc(demo) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x.name) + ' live demo (new tab)">' + icon("arrow-up-right") + "</a>" : "") +
+        (repo ? '<a href="' + esc(repo) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x.name) + ' source on GitHub (new tab)">' + icon("github") + "</a>" : "") +
+        "</span></li>";
+    }).join("") + "</ol>";
+  }
+
   function initWork() {
     var stack = $("#work .stack");
     if (!stack) return;
+    var idxBox = $("#work .pindex-box");
+    if (idxBox) idxBox.innerHTML = projectIndexHTML();
     var html = D.caseStudies.map(function (p, i) {
       var chips = p.stack.slice(0, 7).map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") +
         (p.stack.length > 7 ? '<span class="chip">+' + (p.stack.length - 7) + "</span>" : "");
@@ -536,18 +557,6 @@
         '</div><div class="case__dim"></div></article></div>';
     }).join("");
 
-    var c = D.clearline;
-    var steps = c.steps.map(function (s, i) {
-      return '<li class="step" style="--i:' + i + '"><span class="mono c-mute">Step 0' + (i + 1) + "</span><p>" + esc(s) + "</p></li>";
-    }).join("");
-    html += '<div class="stack__item" style="--spot:var(--volt)"><article class="case"><div class="case__glow"></div><div class="case__grid">' +
-      '<div class="case__text"><div class="case__meta mono"><span>0' + (D.caseStudies.length + 1) + "</span><span>" + esc(c.kind) + "</span><span>" + esc(c.year) + "</span></div>" +
-      '<h3 class="case__title display">' + esc(c.name) + '</h3><p class="case__tagline serif">' + esc(c.tagline) + '</p><p class="case__summary">' + esc(c.summary) + "</p>" +
-      '<div class="case__ctas chips">' + c.stack.map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + "</div></div>" +
-      '<div class="pipeline"><div class="pipeline__head mono"><span>Agent pipeline</span><span><i class="blink-dot"></i>LangGraph</span></div><ol>' + steps + "</ol>" +
-      '<div class="pipeline__io"><span>women\'s knit cotton pullover</span>' + icon("arrow-right", "c-mute") + "<span>HTS heading + rationale</span></div>" +
-      '<p class="note">Illustrative flow. The repository is coursework and not public.</p></div>' +
-      '</div><div class="case__dim"></div></article></div>';
     stack.innerHTML = html;
 
     var items = $$(".stack__item", stack);
@@ -1334,7 +1343,7 @@
       }).join("") + "</tr>";
     }).join("");
     return '<div class="eval glass" data-reveal data-inview><div class="eval__head"><h3 class="display">' + esc(e.title) + "</h3><p>" + esc(e.note) + "</p></div>" +
-      '<div class="eval__scroll"><table><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div></div>";
+      '<div class="eval__scroll" tabindex="0" role="region" aria-label="' + esc(e.title) + ' table"><table><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div></div>";
   }
 
   function initCasePage() {

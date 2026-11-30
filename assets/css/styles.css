@@ -3970,6 +3970,110 @@ kbd {
   color: var(--soft);
 }
 
+.eval__scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Project index (Selected work) ---------- */
+
+.pindex {
+  list-style: none;
+  margin: 0 0 4rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.pindex li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.pindex__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 0.5rem;
+  border-radius: 14px;
+  transition: background-color 0.3s;
+}
+.pindex__main:hover {
+  background: var(--glass-hi);
+}
+.pindex__n {
+  color: var(--mute);
+  font-size: 0.75rem;
+}
+.pindex__text {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.875rem;
+}
+.pindex__text b {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.pindex__text small {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.pindex__area {
+  color: var(--mute);
+  font-size: 0.6875rem;
+  text-align: right;
+}
+.pindex__tag {
+  grid-column: 2;
+  justify-self: start;
+  font-family: var(--f-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--soft);
+}
+.pindex__links {
+  display: flex;
+  gap: 0.25rem;
+  padding-right: 0.25rem;
+}
+.pindex__links a {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: var(--soft);
+  border: 1px solid transparent;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.pindex__links a:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+@media (max-width: 640px) {
+  .pindex__main {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+  .pindex__area {
+    grid-column: 2;
+    text-align: left;
+  }
+  .pindex__text b {
+    font-size: 1.0625rem;
+  }
+}
+
 /* ---------- UI/UX design portfolio ---------- */
 
 .design__feature {

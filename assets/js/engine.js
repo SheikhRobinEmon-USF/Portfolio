@@ -171,15 +171,6 @@
         });
       }
     }
-    docs.push({
-      id: "case-clearline",
-      kind: "case",
-      title: clearline.name,
-      text: `${clearline.tagline} ${clearline.summary.replace("I own", "Robin owns")} ${clearline.kind}.`,
-      href: "/#work",
-      source: "Selected work",
-      tags: `project agent agentic tariff customs trade hts ${clearline.stack.join(" ")}`
-    });
     for (const s of shipped) {
       const extra = (_d = s.secondary) == null ? void 0 : _d.map((x) => `${x.value} ${x.label}`).join(", ");
       docs.push({
@@ -652,11 +643,21 @@ ${byLens[lens].map((b) => `- ${b}`).join("\n")}`,
       };
     }
     if (/\b(live demo|demo|try (it|them)|play with|hosted|deployed|link to (the )?app)\b/.test(l)) {
+      const one = caseStudies.find((c) => l.includes(c.name.toLowerCase()) || l.includes(c.slug.split("-")[0]) || (c.slug.startsWith("modelroi") && /model ?roi/.test(l)));
+      if (one) {
+        return {
+          ...base,
+          text: one.demo ? `Yes. **${one.name}** has a live demo that runs in your browser with nothing to install.` : `**${one.name}** does not have a public demo yet. It runs locally from its GitHub repository, and the case study shows it in screenshots.`,
+          sources: [{ label: one.name, href: `/work/${one.slug}` }],
+          actions: one.demo ? [{ type: "open", href: one.demo, label: `Open the ${one.name} demo` }] : (one.repo ? [{ type: "open", href: one.repo, label: "View on GitHub" }] : []),
+          followups: one.followups || ["Show me his open-source projects"]
+        };
+      }
       const live = caseStudies.filter((c) => c.demo);
       if (live.length) {
         return {
           ...base,
-          text: `Yes. ${live.map((c) => `**${c.name}** has a live demo that runs in your browser with nothing to install`).join("; ")}. The other projects run locally from their GitHub repositories.`,
+          text: `These run in your browser with nothing to install:\n\n${live.map((c) => `- **${c.name}**: ${c.tagline}`).join("\n")}\n\nThe others (${caseStudies.filter((c) => !c.demo).map((c) => c.name).join(", ")}) run locally from their GitHub repositories. His UI/UX portfolio is live too.`,
           sources: live.map((c) => ({ label: c.name, href: `/work/${c.slug}` })),
           actions: live.map((c) => ({ type: "open", href: c.demo, label: `Open the ${c.name} demo` })),
           followups: ["How does PayLineage stop a changed bank account?", "What were the PayLineage eval results?", "Show me his open-source projects"]
@@ -747,7 +748,7 @@ ${named.features.slice(0, 3).map((f) => `- **${f.title}.** ${f.text}`).join("\n"
           { type: "route", href: `/work/${named.slug}`, label: "Open the case study" },
           ...named.repo ? [{ type: "open", href: named.repo, label: "View on GitHub" }] : []
         ],
-        followups: named.slug === "paylineage" ? ["How does PayLineage stop a changed bank account?", "What were the PayLineage eval results?", "Is there a live demo?"] : named.slug === "hospital-ops-copilot" ? ["Which model scored best in the evals?", "How is the copilot kept from hallucinating?", "What are the limits of this project?"] : ["How does ModelROI rank models?", "How are answers graded?", "What are the limits of this project?"]
+        followups: named.followups || ["What are the limits of this project?", "Is there a live demo?", "Show me his open-source projects"]
       };
     }
     if (/\b(evals?|evaluat\w*|benchmark\w*|scored?|accura\w*)\b/.test(l) && /\b(which|best|top|winning|what) (model|llm|retriever|embedding)s?\b|\bmodels? (scored?|won|performed|did best)\b/.test(l)) {
@@ -828,7 +829,7 @@ ${usf.bullets.slice(0, 4).map((b) => `- **${b.title}.** ${b.text}`).join("\n")}`
     if (/\b(open.?source|github|repos?|side projects?|personal projects?|built himself)\b/.test(l)) {
       return {
         ...base,
-        text: caseStudies.map((c) => `- **${c.name}.** ${c.summary}`).join("\n"),
+        text: `Robin maintains nine projects:\n\n${(window.PORTFOLIO.projectIndex || caseStudies).map((x) => `- **${x.name}** (${x.area || x.kind}): ${x.line || x.tagline}`).join("\n")}`,
         sources: caseStudies.map((c) => ({ label: c.name, href: `/work/${c.slug}` })),
         actions: caseStudies.map((c) => ({ type: "route", href: `/work/${c.slug}`, label: `Open ${c.name}` }))
       };
@@ -912,17 +913,13 @@ ${rest.map((d) => `- **${d.title}.** ${body(d)}`).join("\n")}` : "");
     return { ...base, text, sources: uniqueSources(strong.map((s) => s.doc)), actions };
   }
   function suggestionsFor(section, pathname) {
-    if (pathname.startsWith("/work/hospital"))
-      return ["How is the copilot kept from hallucinating?", "Which model scored best in the evals?", "What are the limits of this project?"];
-    if (pathname.startsWith("/work/paylineage"))
-      return ["How does PayLineage stop a changed bank account?", "What were the PayLineage eval results?", "Is there a live demo?"];
-    if (pathname.startsWith("/work/modelroi"))
-      return ["How does ModelROI rank models?", "How are answers graded?", "What are the limits of this project?"];
+    const here = pathname.startsWith("/work/") ? caseStudies.find((c) => pathname.startsWith(`/work/${c.slug}`)) : null;
+    if (here && here.followups) return here.followups;
     switch (section) {
       case "impact":
         return ["What are his strongest results?", "How did detection accuracy reach 98%?", "Tell me about Teachers Portal"];
       case "work":
-        return ["Tell me about Hospital Ops Copilot", "What is Clearline?", "What has Robin built with RAG?"];
+        return ["Show me his open-source projects", "What is Venture Decision OS?", "Which projects have a live demo?"];
       case "shipped":
         return ["What did he build for UNICEF?", "Tell me about the eCook pipeline", "Has he used A/B testing?"];
       case "experience":
