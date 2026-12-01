@@ -795,6 +795,8 @@ window.PORTFOLIO = {
       "summary": "An evidence-first venture research workbench. Give it a business idea, a market (United States and Bangladesh) and constraints; it keeps sourced facts apart from assumptions, lets independent AI reviewers disagree in the open, runs deterministic economics in the right currency, locks forecasts you cannot quietly rewrite, and produces a decision you can audit.",
       "accent": "iris",
       "repo": "https://github.com/SheikhRobinEmon-USF/VentureDecisionOS",
+      "demo": "https://sheikhrobinemon-usf.github.io/VentureDecisionOS/",
+      "url": "sheikhrobinemon-usf.github.io/VentureDecisionOS",
       "cover": {
         "src": "assets/img/projects/vdo-landing.webp",
         "alt": "Venture Decision OS landing page with the featured ClinicFlow venture, its verified and hypothesis claim counts, and the seven workspaces",
@@ -954,7 +956,7 @@ window.PORTFOLIO = {
         },
         {
           "title": "Lighthouse, public demo",
-          "note": "Lighthouse 13 mobile preset with simulated throttling, measured before the chart layer was added. Accessibility and best practices hit 100 everywhere; performance meets the 90 target on the landing page only.",
+          "note": "Lighthouse mobile preset with simulated throttling. Simulator and Economics were re-measured on 1 December 2026 after their headings were prerendered, which cut their largest contentful paint from about 4.5 s to 0.76 s. Performance meets the 90 target on the landing page only.",
           "columns": [
             "Page",
             "Performance",
@@ -982,13 +984,13 @@ window.PORTFOLIO = {
             ],
             [
               "Economics",
-              "75",
+              "79",
               "100",
               "100"
             ],
             [
               "Simulator",
-              "62",
+              "80",
               "100",
               "100"
             ],
