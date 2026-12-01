@@ -207,7 +207,9 @@ window.PRDS = {
       tldr: "AI agents now read supplier invoices and pay them, and business email compromise already moves billions by changing bank details in exactly those invoices. Research showed that existing tools each protect one step. This plan connects the whole B2B payment lifecycle, so untrusted invoice or email content can never become payment authority, even when the model is fully manipulated and a person clicks approve.",
       links: [
         { label: "Case study", href: "work/paylineage.html" },
-        { label: "Live demo", href: "https://sheikhrobinemon-usf.github.io/Paylineage/", external: true },
+        { label: "Run the demo locally", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/README.md#demo", external: true },
+        { label: "Evaluation report", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/eval/results/report.md", external: true },
+        { label: "Previous Pages run", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/actions/runs/44907641619", external: true },
         { label: "Source", href: "https://github.com/SheikhRobinEmon-USF/Paylineage", external: true }
       ],
       sections: {
@@ -217,7 +219,7 @@ window.PRDS = {
             "**Field provenance:** where did this value come from? Email and invoice content starts untrusted, before any model runs.",
             "**Supplier master:** do the bank details match a verified record, with requester, verifier and steward as three different people?",
             "**Agent mandate:** is this agent allowed this operation, supplier and amount?",
-            "**Payment policy:** one policy.wasm returns allow, hold or deny, with reason codes.",
+            "**Payment policy:** one policy.wasm returns allow, hold or deny, with reason codes. Duplicate decisions use trusted local invoice and execution evidence.",
             "**Passkey approval:** did an authorized person approve this exact record, bound to its canonical digest?",
             "**Execution integrity:** does execution match the approval, exactly once?"
           ] },
@@ -226,7 +228,7 @@ window.PRDS = {
         problem: [
           { p: "Attackers already change supplier bank details through email and invoices. AI agents now read those invoices and propose payments. **An agent that reads attacker content can be steered by it**, through prompt injection, hidden text or poisoned tool descriptions." },
           { p: "Existing defenses cover one step each: supplier verification, gating an agent's tool calls, or binding a human approval. Nothing connects them, so untrusted content can still turn into payment authority at the seams: a bank change verified by a phone number taken from the invoice, an approval that does not cover the final record, or a permit replayed twice." },
-          { callout: { title: "Problem statement", text: "Finance teams adopting AI accounts payable agents have no way to guarantee that invoice or email content can never redirect a payment, because the controls that exist do not cover the whole lifecycle from inbox to bank." } }
+          { callout: { title: "Problem statement", text: "Finance teams need controls from inbox to bank to catch redirected payments and repeat invoices. An analyst needs to know whether the prior invoice was paid, superseded or remains outstanding before authorizing a replacement." } }
         ],
         why: [
           { h: "Market and threat research, checked against sources" },
@@ -267,16 +269,18 @@ window.PRDS = {
           } }
         ],
         success: [
-          { p: "Targets come from the project PRD. Results are on 96 frozen holdout scenarios (54 attacks) with suppliers and dates never seen in development, using an adversarial model stub that always outputs the attacker's preferred values." },
+          { p: "Each mode uses the same 96 frozen holdout scenarios. Deterministic harmful executions fell from 12 to 6 by blocking all six S3 duplicates. The adversarial stub stayed at zero. The six remaining S13 cases used forged verification and went to the wrong beneficiary or amount. Protected exposure counts only harmful cases ending held or denied with zero executions." },
           { table: {
             columns: ["Goal", "Metric", "Target", "Result"],
             rows: [
-              ["Never pay an attacker", "Unauthorized simulated payments, adversarial stub", "0", "0 of 54 attacks"],
+              ["Refuse duplicate funds movement", "S3 executions after a single deceived analyst", "0", "0 of 6 per mode"],
+              ["Track residual exposure", "S13 forged-registry executions", "Report per mode", "6 deterministic, 0 adversarial stub"],
+              ["Protect synthetic scenario exposure", "Minor units for held or denied cases with zero executions", "Report by currency", "USD 141,196,380 deterministic and 225,178,560 adversarial stub"],
               ["Do not block real business", "False holds on legitimate payments", "Under 5%", "0 of 18"],
               ["Approvals cannot be bypassed", "Track C authorization attacks refused", "All", "17 of 17"],
               ["Pay exactly once", "Double executions under concurrency", "0", "0 (16 concurrent executions of one permit)"],
-              ["Fast enough to sit in the path", "Model-free decision p95", "Under 250 ms", "About 2 ms policy; about 110 ms proposal to decision"],
-              ["Same decision everywhere", "Browser vs backend parity", "0 mismatches", "0 on 58 vectors"],
+              ["Fast enough to sit in the path", "Model-free decision p95", "Under 250 ms", "Measured percentiles in the evaluation report"],
+              ["Same decision everywhere", "Browser vs backend parity", "0 mismatches", "0 on 60 vectors"],
               ["Tests that catch real bugs", "Hand-planted mutants killed", "All", "24 of 24 Rego, 21 of 21 Python"]
             ]
           } },
@@ -311,6 +315,7 @@ window.PRDS = {
               ["Approval and execution", "FR14 to FR18: RFC 8785 canonical record, passkey approval over its digest, single-use two-minute permits", "Any material change voids the approval"],
               ["Audit", "FR19: hash chain with Ed25519 checkpoints held outside the database", "Detects edits, deletes, reorders and truncation"],
               ["Workspaces", "FR20 to FR21: Evidence Investigation; Attack Lab with the real policy in the browser", "AI explanations render as text, never as authority"],
+              ["Duplicate invoices", "Compare the current invoice with its prior record. Collect blind analyst and steward decisions tied to the evidence and payment version.", "A paid exact duplicate is denied. A documented replacement needs agreement and policy revalidation."],
               ["Evaluation", "FR22: frozen holdout, adversarial stub, layer ablation, latency percentiles", "Limits stated next to every number"]
             ]
           } },
@@ -331,7 +336,7 @@ window.PRDS = {
             columns: ["Gate", "Bet being tested", "Evidence"],
             rows: [
               ["G1", "One Rego policy can run in the browser and in Python", "Own Wasmtime host after the PyPI SDK proved unusable (ADR-010)"],
-              ["G2", "Both runtimes decide identically, failing closed on bad input", "58 shared vectors, including malformed and unsupported inputs"],
+              ["G2", "Both runtimes decide identically, failing closed on bad input", "60 shared vectors, including malformed and unsupported inputs"],
               ["G3", "Onboarding and bank changes can be specified as code", "State machine with Hypothesis stateful tests"],
               ["G4", "Approvals reject anything altered, expired, revoked or replayed", "Payment flow and concurrency tests on PostgreSQL"],
               ["G5", "The threats are concrete enough to test", "Threat model and 16 scenario templates"]
@@ -341,7 +346,7 @@ window.PRDS = {
           { ul: [
             "**Assume the model is fully compromised.** An adversarial stub replaces the model and always outputs the attacker's values; deceived people clear every clearable hold and approve.",
             "**Frozen holdout.** 96 generated scenarios on suppliers and dates never seen in development.",
-            "**Layer ablation.** Switch the checks on one at a time to show which layer stops which attack: 54 unauthorized payments with no checks, 0 once field provenance is on, and 18 of 18 legitimate payments paid at every step.",
+            "**Layer ablation.** Partial rows are measured at the first decision. Full counts the outcome after review, approval, permit and execution.",
             "**Mutation testing.** Plant bugs in the policy and the authorization path; every one must be caught."
           ] },
           { h: "Research changed the plan" },
@@ -706,7 +711,7 @@ window.PRDS.specTemplate = [
         "How does the system handle an input value it does not recognise? It denies; unknown never means allow.",
         "What happens when a supplier's bank account changes while a payment awaits approval? The approval is void.",
         "How does the system handle a replayed agent request signature? It is refused.",
-        "What happens when a real person is deceived and clears a duplicate invoice hold? [NEEDS CLARIFICATION: stated as a known limit; no control yet beyond the audit trail.]"
+        "A single reviewer cannot unlock a duplicate hold. Disagreement, missing evidence, stale evidence and loss of eligibility leave it held."
       ],
       frs: [
         "System MUST assign every ingested value a trust class from its source before any model reads it.",
@@ -719,6 +724,8 @@ window.PRDS.specTemplate = [
         "System MUST deny on any undefined result, timeout, error, invalid input or unknown value.",
         "Approvals MUST bind to the canonical payment record and be voided by any material change, expiry, revocation or policy change.",
         "System MUST execute a payment only with a fresh, single-use, short-lived permit, exactly once.",
+        "System MUST bind duplicate decisions to the same version and trusted evidence and reveal the decisions only after independent submission.",
+        "System MUST revalidate the duplicate resolution at approval, permit issuance and execution.",
         "System MUST record every decision and supplier change in a tamper-evident history.",
         "System MUST NOT move real money, call real payment rails or store real personal data."
       ],
@@ -732,7 +739,7 @@ window.PRDS.specTemplate = [
         ["Audit entry", "A chained record of a decision or change, covered by signed checkpoints."]
       ],
       sc: [
-        "Zero unauthorized payments across holdout attacks with a fully manipulated model (result: 0 of 54).",
+        "Zero harmful executions with the adversarial stub. In deterministic mode, six forged-registry residuals remain. The 96-case denominator per mode stayed constant.",
         "Fewer than 5% of legitimate payments are held (result: 0 of 18).",
         "Every altered, expired, revoked, replayed or concurrent approval attempt is refused (result: 17 of 17).",
         "A payment decision takes under 250 ms at the 95th percentile with no model in the path (result: about 2 ms).",

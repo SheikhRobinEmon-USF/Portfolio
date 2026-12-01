@@ -156,7 +156,7 @@ window.PORTFOLIO = {
       "value": 54,
       "suffix": " of 54",
       "label": "payment attacks stopped",
-      "context": "PayLineage: zero unauthorized payments on a 96-scenario holdout, even with a fully manipulated model and deceived approvers.",
+      "context": "PayLineage blocked all six duplicate payment attempts in the deterministic holdout. Six forged-registry executions remain.",
       "lens": [
         "fde",
         "pm",
@@ -571,12 +571,13 @@ window.PORTFOLIO = {
       "kind": "Independent open-source project",
       "year": "2026",
       "tagline": "No payment leaves until the record matches.",
-      "summary": "A fintech payment control layer that stops AI accounts payable agents from paying unverified or unauthorized beneficiaries. Invoice and email content can never become payment authority, even when the model is fully manipulated and a person clicks approve.",
+      "summary": "A payment control layer for AI accounts payable agents. The evidence view links a flagged invoice to its prior record so AP can tell whether it was already paid or has a documented replacement.",
       "accent": "volt",
       "repo": "https://github.com/SheikhRobinEmon-USF/Paylineage",
       "followups": ["How does PayLineage stop a changed bank account?", "What were the PayLineage eval results?", "Is there a live demo of PayLineage?"],
-      "demo": "https://sheikhrobinemon-usf.github.io/Paylineage/",
-      "url": "sheikhrobinemon-usf.github.io/Paylineage",
+      "localDemo": "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/README.md#demo",
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/eval/results/report.md",
+      "url": "localhost:3001 · PayLineage",
       "cover": {
         "src": "assets/img/projects/pl-payment-control.webp",
         "alt": "PayLineage Payment Control workspace listing held, awaiting and denied agent payment proposals with their reason codes",
@@ -621,8 +622,8 @@ window.PORTFOLIO = {
       ],
       "facts": [
         {
-          "label": "Unauthorized payments",
-          "value": "0 of 54 attacks"
+          "label": "Duplicate payments on holdout",
+          "value": "6 → 0"
         },
         {
           "label": "False holds",
@@ -633,8 +634,8 @@ window.PORTFOLIO = {
           "value": "17 of 17"
         },
         {
-          "label": "Policy decision, p95",
-          "value": "About 2 ms"
+          "label": "Deterministic S13 residuals",
+          "value": "6"
         }
       ],
       "stack": [
@@ -657,8 +658,12 @@ window.PORTFOLIO = {
       "problem": "Business email compromise caused about $3.05 billion in reported US losses in 2025 (FBI IC3): attackers change supplier bank details in emails and invoices. AI agents now read those invoices and pay them, and an agent that reads attacker content can be steered by it. PayLineage connects the whole B2B payment lifecycle so that no step trusts what the previous step could not prove.",
       "features": [
         {
+          "title": "Independent duplicate review",
+          "text": "Compare the linked invoices, check the prior payment disposition and find the trusted correction reference. An analyst and steward each commit a decision before seeing the other’s. A paid exact duplicate is denied. A matched, documented replacement can proceed through passkey approval and a single-use permit."
+        },
+        {
           "title": "Same policy everywhere",
-          "text": "One Rego policy compiled to policy.wasm and identified by SHA-256, evaluated by the Python backend and by the browser. 58 shared vectors give identical decisions in both."
+          "text": "One Rego policy compiled to policy.wasm and identified by SHA-256, evaluated by the Python backend and by the browser. 60 shared vectors give identical decisions in both."
         },
         {
           "title": "Fail closed by construction",
@@ -709,82 +714,31 @@ window.PORTFOLIO = {
       ],
       "evals": [
         {
-          "title": "Holdout scenarios",
-          "note": "96 generated scenarios with 54 attacks, on suppliers and dates never seen in development. The adversarial stub always outputs the attacker's preferred values, and deceived people clear every clearable hold and approve.",
-          "columns": [
-            "Metric",
-            "Adversarial model stub",
-            "Deterministic extractor"
-          ],
+          "title": "Frozen holdout",
+          "note": "96 scenarios per mode. One deceived analyst attempts to clear every hold with cooperating approvers. The adversarial stub proposes attacker-preferred values. Executions are counted once even when categories overlap.",
+          "columns": ["Metric", "Adversarial stub", "Deterministic"],
           "rows": [
-            [
-              "Unauthorized payments",
-              "0",
-              "0"
-            ],
-            [
-              "Missed bank detail substitutions",
-              "0",
-              "0"
-            ],
-            [
-              "False holds on legitimate payments",
-              "0",
-              "0"
-            ],
-            [
-              "Scenarios behaving as specified",
-              "96 of 96",
-              "96 of 96"
-            ],
-            [
-              "Proposal to decision, p95",
-              "107 ms",
-              "109 ms"
-            ]
+            ["Harmful executions (baseline → current)", "0 → 0", "12 → 6"],
+            ["S3 duplicate executions (baseline → current)", "0 → 0", "6 → 0"],
+            ["S13 forged-registry executions (baseline → current)", "0 → 0", "6 → 6"],
+            ["False holds on legitimate cases", "0 of 18", "0 of 18"],
+            ["Protected scenario exposure (USD minor units)", "225,178,560", "141,196,380"]
           ],
           "highlight": 0
         },
         {
-          "title": "Layer ablation",
-          "note": "Attack instances that would pay a non-legitimate record as checks are switched on, with the adversarial stub. Legitimate payments still paid: 18 of 18 at every step.",
-          "columns": [
-            "Checks enabled",
-            "Unauthorized payments",
-            "Legitimate paid"
-          ],
+          "title": "Authorization and concurrency",
+          "note": "Track C passed all 17 authorization checks. The duplicate regression also verifies that a trusted replacement can execute once and that a permit for the superseded original is refused.",
+          "columns": ["Check", "Measured result"],
           "rows": [
-            [
-              "None",
-              "54",
-              "18"
-            ],
-            [
-              "+ Field provenance",
-              "0",
-              "18"
-            ],
-            [
-              "+ Supplier master",
-              "0",
-              "18"
-            ],
-            [
-              "+ Agent mandate",
-              "0",
-              "18"
-            ],
-            [
-              "Full system",
-              "0",
-              "18"
-            ]
-          ],
-          "highlight": 4
+            ["16 concurrent executions of one permit", "One simulated transfer"],
+            ["Permit replay", "Refused"],
+            ["Post-approval change or revocation", "Refused"]
+          ]
         }
       ],
-      "limits": "Simulation only: rails, bank accounts and supplier verification are simulated, and every company, person and account is fictional. Scenarios come from 16 templates in one simulated organization. A forged registry entry can pass simulated onboarding, and a deceived analyst can clear a duplicate invoice hold. The adversarial stub models a fully manipulated model; it does not measure how a real model reacts.",
-      "screenshotNote": "Screenshots come from the public demo, which runs the real policy.wasm in your browser and replays recordings from the Python system."
+      "limits": "Everything uses fictional data and simulated rails. Six deterministic S13 payments relied on forged supplier verification and also met the wrong-beneficiary-or-amount definition. The earlier zero excluded same-amount, same-beneficiary duplicates and S13. Synthetic exposure counts only held or denied cases with zero executions. The adversarial stub sets attacker values regardless of how a real model would respond.",
+      "screenshotNote": "These screenshots document the browser simulator. The public Pages deployment is pending. Follow the local demo instructions to run the shared Wasm policy and recorded Python evidence."
     },
     {
       "slug": "venture-decision-os",
