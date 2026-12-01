@@ -1367,6 +1367,7 @@
       '<p class="cs-tagline serif" data-reveal style="--delay:.1s">' + esc(p.tagline) + "</p>" +
       '<div class="cs-ctas" data-reveal style="--delay:.16s">' +
       (p.demo ? '<a class="btn btn--primary btn--lg" href="' + esc(p.demo) + '" target="_blank" rel="noopener noreferrer">Open the live demo ' + icon("arrow-up-right") + "</a>" : "") +
+      (p.localDemo && !p.demo ? '<a class="btn btn--glass btn--lg" href="' + esc(p.localDemo) + '" target="_blank" rel="noopener noreferrer">Run the demo locally ' + icon("arrow-up-right") + "</a>" : "") +
       (p.repo ? '<a class="btn ' + (p.demo ? "btn--glass" : "btn--primary") + ' btn--lg" href="' + esc(p.repo) + '" target="_blank" rel="noopener noreferrer">' + icon("github") + " View the source " + icon("arrow-up-right") + "</a>" : "") +
       (function () {
         var prd = (window.PRDS ? window.PRDS.docs : []).filter(function (x) { return x.project === p.slug; })[0];
@@ -1404,7 +1405,9 @@
     if (p.evals) {
       html += '<section class="wrap" style="padding-bottom:6rem"><div data-reveal>' + idxLabel("Evaluation") +
         '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.5rem);max-width:48rem">Measured before it was <span class="serif gradient">trusted</span></p></div>' +
-        '<div class="evals">' + p.evals.map(evalTable).join("") + "</div></section>";
+        '<div class="evals">' + p.evals.map(evalTable).join("") + "</div>" +
+        (p.evaluationReport ? '<p class="note"><a href="' + esc(p.evaluationReport) + '" target="_blank" rel="noopener noreferrer">Read the evaluation report and execution counts</a></p>' : "") +
+        "</section>";
     }
 
     html += '<section class="wrap" style="padding-bottom:5rem"><div class="pair">' +

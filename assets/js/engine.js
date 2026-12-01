@@ -595,7 +595,7 @@ ${profile.currently}`,
         ],
         fde: [
           "**He deploys AI in the field.** French to Mooré text-to-speech with offline-ready features reached 700,000 U-Reporters in Burkina Faso.",
-          "**He measures before he ships.** PayLineage allowed zero unauthorized payments across 54 attacks on a frozen holdout, even with a fully manipulated model; Hospital Ops Copilot was evaluated across models for tool selection, accuracy, grounding and latency.",
+          "**He measures before he ships.** PayLineage eliminated six duplicate executions in the deterministic holdout. Six forged-registry executions remain; Hospital Ops Copilot was evaluated across models for tool selection, accuracy, grounding and latency.",
           "**He moves real numbers with models.** CNN ad verification went from 48% to 98% detection accuracy, and predictive bidding cut ad costs by 34%."
         ],
         ba: [
@@ -649,7 +649,9 @@ ${byLens[lens].map((b) => `- ${b}`).join("\n")}`,
           ...base,
           text: one.demo ? `Yes. **${one.name}** has a live demo that runs in your browser with nothing to install.` : `**${one.name}** does not have a public demo yet. It runs locally from its GitHub repository, and the case study shows it in screenshots.`,
           sources: [{ label: one.name, href: `/work/${one.slug}` }],
-          actions: one.demo ? [{ type: "open", href: one.demo, label: `Open the ${one.name} demo` }] : (one.repo ? [{ type: "open", href: one.repo, label: "View on GitHub" }] : []),
+          actions: one.demo ? [{ type: "open", href: one.demo, label: `Open the ${one.name} demo` }]
+            : one.localDemo ? [{ type: "open", href: one.localDemo, label: "Run the demo locally" }]
+            : one.repo ? [{ type: "open", href: one.repo, label: "View on GitHub" }] : [],
           followups: one.followups || ["Show me his open-source projects"]
         };
       }
@@ -677,7 +679,7 @@ ${byLens[lens].map((b) => `- ${b}`).join("\n")}`,
       const pl = caseStudies.find((c) => c.slug === "paylineage");
       const pay = shipped.filter((x) => ["jeeto", "ecook"].indexOf(x.id) !== -1);
       const lines = [];
-      if (pl) lines.push(`- **${pl.name}.** ${pl.summary} On a 96-scenario holdout it allowed zero unauthorized payments across 54 attacks.`);
+      if (pl) lines.push(`- **${pl.name}.** ${pl.summary} On the 96-case holdout per mode, harmful executions fell from 12 to 6 in deterministic mode and stayed at zero with the adversarial stub.`);
       pay.forEach((x) => lines.push(`- **${x.name} (${x.org}).** ${x.text} ${x.impact.join(" ")}`));
       return {
         ...base,
