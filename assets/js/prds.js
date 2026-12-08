@@ -207,9 +207,9 @@ window.PRDS = {
       tldr: "AI agents now read supplier invoices and pay them, and business email compromise already moves billions by changing bank details in exactly those invoices. Research showed that existing tools each protect one step. This plan connects the whole B2B payment lifecycle, so untrusted invoice or email content can never become payment authority, even when the model is fully manipulated and a person clicks approve.",
       links: [
         { label: "Case study", href: "work/paylineage.html" },
-        { label: "Run the demo locally", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/README.md#demo", external: true },
+        { label: "Open the interactive demo", href: "https://sheikhrobinemon-usf.github.io/Paylineage/", external: true },
         { label: "Evaluation report", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/eval/results/report.md", external: true },
-        { label: "Previous Pages run", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/actions/runs/44907641619", external: true },
+        { label: "Verified demo deployment", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/actions/runs/48125427206", external: true },
         { label: "Source", href: "https://github.com/SheikhRobinEmon-USF/Paylineage", external: true }
       ],
       sections: {

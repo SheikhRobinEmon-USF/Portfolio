@@ -575,9 +575,9 @@ window.PORTFOLIO = {
       "accent": "volt",
       "repo": "https://github.com/SheikhRobinEmon-USF/Paylineage",
       "followups": ["How does PayLineage stop a changed bank account?", "What were the PayLineage eval results?", "Is there a live demo of PayLineage?"],
-      "localDemo": "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/README.md#demo",
+      "demo": "https://sheikhrobinemon-usf.github.io/Paylineage/",
       "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/eval/results/report.md",
-      "url": "localhost:3001 · PayLineage",
+      "url": "sheikhrobinemon-usf.github.io/Paylineage",
       "cover": {
         "src": "assets/img/projects/pl-payment-control.webp",
         "alt": "PayLineage Payment Control workspace listing held, awaiting and denied agent payment proposals with their reason codes",
@@ -738,7 +738,7 @@ window.PORTFOLIO = {
         }
       ],
       "limits": "Everything uses fictional data and simulated rails. Six deterministic S13 payments relied on forged supplier verification and also met the wrong-beneficiary-or-amount definition. The earlier zero excluded same-amount, same-beneficiary duplicates and S13. Synthetic exposure counts only held or denied cases with zero executions. The adversarial stub sets attacker values regardless of how a real model would respond.",
-      "screenshotNote": "These screenshots document the browser simulator. The public Pages deployment is pending. Follow the local demo instructions to run the shared Wasm policy and recorded Python evidence."
+      "screenshotNote": "The interactive browser demo runs the shared Wasm policy and replays evidence recorded by Python. Choose a fictional persona to inspect cases, compare exposure in the Attack Lab, and verify the audit chain."
     },
     {
       "slug": "venture-decision-os",
