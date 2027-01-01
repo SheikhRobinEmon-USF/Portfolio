@@ -1336,6 +1336,50 @@
       '<div class="eval__scroll" tabindex="0" role="region" aria-label="' + esc(e.title) + ' table"><table><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div></div>";
   }
 
+  /* Pilot readiness scorecard: a criterion counts as supported only with a linked artifact,
+     and a customer criterion only with customer evidence. Repository evaluations never count
+     as customer adoption. */
+  var PILOT_LABEL = { supported: "Supported", partial: "Partly supported", "not-measured": "Not measured" };
+  function pilotStatus(c) {
+    if (c.status !== "supported" && c.status !== "partial") return "not-measured";
+    if (!c.link || !/^https:\/\//.test(c.link.href || "")) return "not-measured";
+    if (c.kind === "customer" && c.source !== "customer") return "not-measured";
+    return c.status;
+  }
+  function pilotSummary(pilot) {
+    var n = { supported: 0, partial: 0, "not-measured": 0 };
+    pilot.criteria.forEach(function (c) { n[pilotStatus(c)]++; });
+    return { total: pilot.criteria.length, supported: n.supported, partial: n.partial, missing: n["not-measured"] };
+  }
+  App.pilotStatus = pilotStatus;
+  App.pilotSummary = pilotSummary;
+
+  function pilotHTML(pilot, idxLabel) {
+    var sum = pilotSummary(pilot);
+    var pct = Math.round((sum.supported / sum.total) * 100);
+    var rows = pilot.criteria.map(function (c) {
+      var st = pilotStatus(c);
+      return "<tr><th scope=\"row\">" + esc(c.dimension) + '<small class="pilot__kind">' + esc(c.kind) + "</small></th>" +
+        "<td>" + esc(c.criterion) + "</td>" +
+        "<td>" + esc(c.evidence) + (c.link && st !== "not-measured" ? ' <a href="' + esc(c.link.href) + '" target="_blank" rel="noopener noreferrer">' + esc(c.link.label) + '<span class="sr-only"> (opens in a new tab)</span></a>' : "") + "</td>" +
+        '<td><span class="pilot__status is-' + st + '">' + PILOT_LABEL[st] + "</span></td></tr>";
+    }).join("");
+    return '<section id="pilot" class="wrap" style="padding-bottom:6rem;scroll-margin-top:7rem"><div data-reveal>' + idxLabel("Pilot readiness") +
+      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem);max-width:48rem">' + esc(pilot.title) + "</p>" +
+      '<p class="c-soft pilot__asof">As of ' + esc(pilot.asOf) + "</p></div>" +
+      '<div class="pilot__kpi" data-reveal><p class="display"><b>' + sum.supported + " of " + sum.total + "</b> pilot criteria supported by evidence</p>" +
+      '<p class="c-soft">' + pct + "% supported. " + sum.partial + " partly supported. " + sum.missing + " not measured.</p></div>" +
+      '<dl class="pilot__context" data-reveal>' +
+      [["Pilot customer", pilot.customer], ["Problem", pilot.problem], ["Baseline", pilot.baseline]].map(function (x) {
+        return '<div><dt class="mono">' + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>";
+      }).join("") + "</dl>" +
+      '<div class="prd-table pilot__table"><div class="prd-table__scroll" tabindex="0" role="region" aria-label="Pilot criteria and evidence"><table>' +
+      "<thead><tr><th scope=\"col\">Dimension</th><th scope=\"col\">Proposed pilot criterion</th><th scope=\"col\">Evidence</th><th scope=\"col\">Status</th></tr></thead><tbody>" +
+      rows + "</tbody></table></div></div>" +
+      '<div class="pilot__decision" data-reveal><p class="mono">Expansion decision</p><p class="display">' + esc(pilot.decision.status) + "</p><p>" + esc(pilot.decision.text) + "</p></div>" +
+      '<p class="note">' + esc(pilot.note) + "</p></section>";
+  }
+
   function initCasePage() {
     var slug = document.body.getAttribute("data-slug");
     var idx = -1;
@@ -1363,6 +1407,7 @@
         var prd = (window.PRDS ? window.PRDS.docs : []).filter(function (x) { return x.project === p.slug; })[0];
         return prd ? '<a class="btn btn--glass btn--lg" href="' + ROOT + "prd/" + prd.slug + '.html">' + icon("file-text") + " Read the PRD</a>" : "";
       })() +
+      (p.pilot ? '<a class="btn btn--glass btn--lg" href="#pilot">Pilot scorecard</a>' : "") +
       '<a class="btn btn--glass btn--lg" href="#how">Design decisions</a></div>' +
       (p.statusNote ? '<p class="note cs-status" data-reveal style="--delay:.2s">' + esc(p.statusNote) + "</p>" : "") + "</header>";
 
@@ -1400,6 +1445,8 @@
         (p.evaluationReport ? '<p class="note"><a href="' + esc(p.evaluationReport) + '" target="_blank" rel="noopener noreferrer">Read the evaluation report and execution counts</a></p>' : "") +
         "</section>";
     }
+
+    if (p.pilot) html += pilotHTML(p.pilot, idxLabel);
 
     html += '<section class="wrap" style="padding-bottom:5rem"><div class="pair">' +
       '<div class="glass" data-reveal><h2 class="mono c-mute">Stack</h2><div class="chips">' + p.stack.map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + "</div></div>" +

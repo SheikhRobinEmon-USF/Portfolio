@@ -1230,7 +1230,129 @@ window.PORTFOLIO = {
         }
       ],
       "limits": "Cost reports are unaudited and filed per hospital. There is no case mix index, so cost per case is not adjusted for acuity, and operating margin counts patient revenue only. The 12-question agent suite is small, and the rule-based analyst was debugged on it, so its score is an upper bound. Benchmarks show where to look, not what to cut. Not affiliated with CMS or any hospital.",
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md"
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md",
+      "pilot": {
+        "title": "Pilot readiness scorecard",
+        "asOf": "January 2027",
+        "customer": "A hospital finance team evaluating peer benchmarking for an annual budget cycle. No pilot has run, and no customer is named.",
+        "problem": "The finance team needs peer comparisons and savings estimates it can trace to source data before acting on them.",
+        "baseline": "Not measured. Today the comparison is built by hand from CMS cost report files or bought as a subscription. A pilot would first record how long the current process takes.",
+        "criteria": [
+          {
+            "dimension": "Numerical grounding",
+            "kind": "technical",
+            "criterion": "Every figure in a copilot answer traces to analytics output.",
+            "status": "supported",
+            "evidence": "12 of 12 answers grounded with qwen3.5:4b on the 12-question agent suite.",
+            "source": "repository",
+            "link": {
+              "label": "Model selection results",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md#results"
+            }
+          },
+          {
+            "dimension": "Answer accuracy",
+            "kind": "technical",
+            "criterion": "The default model answers the evaluation questions correctly.",
+            "status": "supported",
+            "evidence": "100% answer accuracy and tool selection on the same 12 questions. The suite is small.",
+            "source": "repository",
+            "link": {
+              "label": "Model selection results",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md#results"
+            }
+          },
+          {
+            "dimension": "Browser demo parity",
+            "kind": "technical",
+            "criterion": "The browser demo returns the same results as the Python engine.",
+            "status": "supported",
+            "evidence": "0 mismatches in 635 parity cases.",
+            "source": "repository",
+            "link": {
+              "label": "Deployment and parity suite",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/README.md#deployment"
+            }
+          },
+          {
+            "dimension": "Comparable periods",
+            "kind": "technical",
+            "criterion": "Annualized figures never mix fiscal periods of different lengths.",
+            "status": "supported",
+            "evidence": "Fiscal-period check excludes noncomparable reports from annualized figures and trends.",
+            "source": "repository",
+            "link": {
+              "label": "Methodology: fiscal-period comparability",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/methodology.md#fiscal-period-comparability"
+            }
+          },
+          {
+            "dimension": "Response time",
+            "kind": "technical",
+            "criterion": "Median answer under 15 seconds on the pilot team's hardware.",
+            "status": "partial",
+            "evidence": "Median 59 s on a 4-core CPU without a GPU. Not measured on pilot hardware; the rule-based analyst answers instantly.",
+            "source": "repository",
+            "link": {
+              "label": "Model selection results",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md#results"
+            }
+          },
+          {
+            "dimension": "Data governance",
+            "kind": "governance",
+            "criterion": "The pilot uses public data only and keeps questions on the team's machines.",
+            "status": "partial",
+            "evidence": "Architecture documented: public CMS data and local models, no API keys. Not reviewed by a hospital security or compliance team.",
+            "source": "repository",
+            "link": {
+              "label": "Architecture: design decisions",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/architecture.md#design-decisions"
+            }
+          },
+          {
+            "dimension": "Analyst time saved",
+            "kind": "customer",
+            "criterion": "Peer comparison takes less time than the team's current process.",
+            "status": "not-measured",
+            "evidence": "Needs the baseline and timed pilot tasks.",
+            "source": null,
+            "link": null
+          },
+          {
+            "dimension": "Finance user trust",
+            "kind": "customer",
+            "criterion": "Finance users can trace a number to its CMS source without help.",
+            "status": "not-measured",
+            "evidence": "Needs moderated sessions with finance staff.",
+            "source": null,
+            "link": null
+          },
+          {
+            "dimension": "Adoption",
+            "kind": "customer",
+            "criterion": "The team uses it in weekly reviews during the pilot.",
+            "status": "not-measured",
+            "evidence": "Needs pilot usage records.",
+            "source": null,
+            "link": null
+          },
+          {
+            "dimension": "Decision impact",
+            "kind": "customer",
+            "criterion": "At least one sized opportunity is reviewed in the budget process.",
+            "status": "not-measured",
+            "evidence": "Needs a record of the team's decisions.",
+            "source": null,
+            "link": null
+          }
+        ],
+        "decision": {
+          "status": "Hold: run a pilot first",
+          "text": "The technical criteria have repository evidence. None of the customer criteria are measured, so there is no basis for an expansion decision. The next step is a four-week pilot that records the baseline, times the tasks and logs usage."
+        },
+        "note": "Repository evaluations are engineering checks on public data and fixed question sets. They are not evidence of customer adoption, time saved or return on investment."
+      }
     },
     {
       "slug": "pathstory",

@@ -23,6 +23,10 @@ and images are in the repository.
   ModelROI AI. Each page has screenshots, test and evaluation results, design decisions,
   limitations, and links to the source and to a live demo where one is deployed. Figures come from
   each repository's own evaluation and status documents, linked at a fixed commit.
+- **Pilot readiness scorecard.** The Hospital Ops Copilot page scores ten proposed pilot criteria.
+  Technical criteria link to repository evidence. Customer criteria (time saved, trust, adoption,
+  decision impact) stay "Not measured" until a pilot produces customer evidence. The page counts
+  how many criteria are supported and states the expansion decision.
 - **Work from previous roles.** 23 case studies from Arena by PTC, Riseup Labs, AdPlay and VU
   Mobile, filterable by category.
 - **Product requirement documents.** PRDs for Hospital Ops Copilot, PayLineage and a proposed
@@ -44,7 +48,7 @@ All text lives in `assets/js/data.js` and `assets/js/prds.js`. Edit, save and re
 | `profile` | Name, links, location, summary for each role view |
 | `metrics` | Figures in the Impact section |
 | `experience` | Roles and bullets |
-| `caseStudies` | The seven project pages, including evidence links and status notes |
+| `caseStudies` | The seven project pages, including evidence links, status notes and pilot scorecards |
 | `projectIndex` | The nine-project index (end of `data.js`) |
 | `design` | The UI/UX design section (end of `data.js`) |
 | `shipped` | The 23 case studies from previous roles |
@@ -54,6 +58,14 @@ All text lives in `assets/js/data.js` and `assets/js/prds.js`. Edit, save and re
 
 When a project changes, update its entry from the repository's current evaluation or status
 document, and link that document at the commit you read.
+
+## Checks
+
+`node tests/check-pilot.mjs` checks every pilot scorecard in `data.js`. It needs only Node.js 18 or
+later. It fails when a supported criterion has no GitHub link pinned to a commit, when a customer
+criterion is supported by anything other than customer evidence, or when an unmeasured criterion
+carries a link. Add `--repo hospital-ops-copilot=<path to a local clone>` to confirm that each
+linked file exists at its pinned commit.
 
 ## Files
 
@@ -71,6 +83,7 @@ assets/js/main.js              rendering, role view, theme, search, case study d
 assets/js/field.js             WebGL background
 assets/fonts/                  Bricolage Grotesque, Geist, Geist Mono, Instrument Serif
 assets/img/                    portrait, screenshots, icon, social preview
+tests/check-pilot.mjs          evidence rules for pilot scorecards
 ```
 
 ## Publish changes
