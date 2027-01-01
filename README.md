@@ -56,8 +56,10 @@ All text lives in `assets/js/data.js` and `assets/js/prds.js`. Edit, save and re
 | `education`, `awards`, `story`, `strengths` | The About section |
 | `assets/js/prds.js` | The three PRDs and their specifications |
 
-When a project changes, update its entry from the repository's current evaluation or status
-document, and link that document at the commit you read.
+The project pages follow the project repositories, not the résumé. Each case study has a
+`source` field with the repository and the commit it was written from. When a repository moves on,
+read its new commits and current status or evaluation documents, update the case study, and set
+`source.commit` and every evidence link for that project to the new commit.
 
 ## Checks
 
@@ -66,6 +68,10 @@ later. It fails when a supported criterion has no GitHub link pinned to a commit
 criterion is supported by anything other than customer evidence, or when an unmeasured criterion
 carries a link. Add `--repo hospital-ops-copilot=<path to a local clone>` to confirm that each
 linked file exists at its pinned commit.
+
+`node scripts/check-sources.mjs` fails when an evidence link uses a different commit from its
+project's `source.commit`. With `--remote` it also lists projects whose repository has newer
+commits than the page.
 
 ## Files
 
@@ -84,6 +90,7 @@ assets/js/field.js             WebGL background
 assets/fonts/                  Bricolage Grotesque, Geist, Geist Mono, Instrument Serif
 assets/img/                    portrait, screenshots, icon, social preview
 tests/check-pilot.mjs          evidence rules for pilot scorecards
+scripts/check-sources.mjs      case study source commits against the project repositories
 ```
 
 ## Publish changes

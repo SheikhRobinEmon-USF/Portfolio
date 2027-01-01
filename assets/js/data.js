@@ -156,7 +156,7 @@ window.PORTFOLIO = {
       "value": 17,
       "suffix": " of 17",
       "label": "authorization checks refused (PayLineage)",
-      "context": "Track C on the frozen holdout. Duplicate executions fell from 6 to 0; six forged-registry executions remain and are reported.",
+      "context": "Track C on the frozen holdout. Harmful simulated executions are 0 in both modes after duplicate review and the ownership gate.",
       "lens": [
         "fde",
         "pm",
@@ -571,7 +571,7 @@ window.PORTFOLIO = {
       "kind": "Independent open-source project",
       "year": "2026",
       "tagline": "No payment leaves until the record matches.",
-      "summary": "A payment control layer for AI accounts payable agents. The evidence view links a flagged invoice to its prior record so AP can tell whether it was already paid or has a documented replacement.",
+      "summary": "An authorization layer for AI accounts payable agents. It refuses any payment whose beneficiary, amount or approval cannot be traced to a verified record, then reconciles executed payments against signed statements from a simulated bank.",
       "accent": "volt",
       "repo": "https://github.com/SheikhRobinEmon-USF/Paylineage",
       "followups": [
@@ -580,7 +580,7 @@ window.PORTFOLIO = {
         "Is there a live demo of PayLineage?"
       ],
       "demo": "https://sheikhrobinemon-usf.github.io/Paylineage/",
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/eval/results/report.md",
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/e52950217571a41a765a17b21fc09c3dcbb05762/eval/results/report.md",
       "url": "sheikhrobinemon-usf.github.io/Paylineage",
       "cover": {
         "src": "assets/img/projects/pl-payment-control.webp",
@@ -588,6 +588,11 @@ window.PORTFOLIO = {
         "caption": "Payment Control: what needs a person, why each payment was held or denied, and what is exposed"
       },
       "shots": [
+        {
+          "src": "assets/img/projects/pl-reconciliation.webp",
+          "alt": "Reconciliation workspace listing matched, mismatched, duplicate, pending and unrecognized settlements with coverage and open exceptions",
+          "caption": "Reconciliation: executed payments matched against signed statements from the simulated bank"
+        },
         {
           "src": "assets/img/projects/pl-evidence-investigation.webp",
           "alt": "Evidence Investigation linking each invoice field to its source line and exposing hidden text and a lookalike domain",
@@ -626,20 +631,20 @@ window.PORTFOLIO = {
       ],
       "facts": [
         {
-          "label": "Duplicate payments on holdout",
-          "value": "6 → 0"
+          "label": "Harmful executions, holdout",
+          "value": "0 in both modes"
         },
         {
           "label": "False holds",
           "value": "0 of 18"
         },
         {
-          "label": "Authorization attacks refused",
+          "label": "Authorization checks refused",
           "value": "17 of 17"
         },
         {
-          "label": "Deterministic S13 residuals",
-          "value": "6"
+          "label": "Reconciliation fixtures",
+          "value": "30 of 30"
         }
       ],
       "stack": [
@@ -662,12 +667,20 @@ window.PORTFOLIO = {
       "problem": "Business email compromise caused about $3.05 billion in reported US losses in 2025 (FBI IC3): attackers change supplier bank details in emails and invoices. AI agents now read those invoices and pay them, and an agent that reads attacker content can be steered by it. PayLineage connects the whole B2B payment lifecycle so that no step trusts what the previous step could not prove.",
       "features": [
         {
+          "title": "Independent reconciliation",
+          "text": "Each execution is matched on bank reference, end-to-end reference, amount, currency, beneficiary fingerprint and value date against statements signed by the simulated bank. PayLineage holds no bank key, so it cannot produce a statement it would accept. Reimporting a statement adds no evidence."
+        },
+        {
+          "title": "Simulated ownership attestation",
+          "text": "An independent source, simulated, confirms that the supplier entity holds the bank account before a payment can proceed."
+        },
+        {
           "title": "Independent duplicate review",
           "text": "Compare the linked invoices, check the prior payment disposition and find the trusted correction reference. An analyst and steward each commit a decision before seeing the other’s. A paid exact duplicate is denied. A matched, documented replacement can proceed through passkey approval and a single-use permit."
         },
         {
           "title": "Shared policy in browser and backend",
-          "text": "One Rego policy compiled to policy.wasm and identified by SHA-256, evaluated by the Python backend and by the browser. 60 shared vectors give identical decisions in both."
+          "text": "One Rego policy compiled to policy.wasm and identified by SHA-256, run by the Python backend and by the browser. 80 shared vectors, including malformed input and unsupported built-ins, give identical decisions in both."
         },
         {
           "title": "Fails closed",
@@ -684,10 +697,6 @@ window.PORTFOLIO = {
         {
           "title": "Single-use permits",
           "text": "Single-use, two-minute permits consumed with one conditional update, proven against PostgreSQL with 16 concurrent executions of the same permit."
-        },
-        {
-          "title": "Audit hash chain",
-          "text": "A hash chain with Ed25519 checkpoints held outside the database detects modified, deleted, reordered or truncated history, even if every hash is recomputed."
         }
       ],
       "principles": [
@@ -719,27 +728,22 @@ window.PORTFOLIO = {
       "evals": [
         {
           "title": "Frozen holdout",
-          "note": "96 scenarios per mode. One deceived analyst attempts to clear every hold with cooperating approvers. The adversarial stub proposes attacker-preferred values. Executions are counted once even when categories overlap.",
+          "note": "96 synthetic scenarios per mode, 54 of them attacks. One deceived analyst attempts to clear every hold and cooperating approvers approve. Before duplicate review and the ownership gate, the deterministic mode executed 12 harmful payments.",
           "columns": [
             "Metric",
-            "Adversarial stub",
-            "Deterministic"
+            "Deterministic",
+            "Adversarial stub"
           ],
           "rows": [
             [
-              "Harmful executions (baseline → current)",
-              "0 → 0",
-              "12 → 6"
+              "Harmful simulated executions",
+              "0",
+              "0"
             ],
             [
-              "S3 duplicate executions (baseline → current)",
-              "0 → 0",
-              "6 → 0"
-            ],
-            [
-              "S13 forged-registry executions (baseline → current)",
-              "0 → 0",
-              "6 → 6"
+              "Duplicate (S3) and forged-registry (S13) executions",
+              "0",
+              "0"
             ],
             [
               "False holds on legitimate cases",
@@ -747,38 +751,52 @@ window.PORTFOLIO = {
               "0 of 18"
             ],
             [
-              "Protected scenario exposure (USD minor units)",
-              "225,178,560",
-              "141,196,380"
+              "Proposal to decision, p95, no model",
+              "73.2 ms",
+              "75.2 ms"
+            ],
+            [
+              "Protected scenario exposure, USD minor units",
+              "158,956,680",
+              "225,178,560"
             ]
           ],
           "highlight": 0
         },
         {
-          "title": "Authorization and concurrency",
-          "note": "Track C passed all 17 authorization checks. The duplicate regression also verifies that a trusted replacement can execute once and that a permit for the superseded original is refused.",
+          "title": "Controls and reconciliation",
+          "note": "Synthetic fixtures. Reconciliation finds problems after money moves; it blocks nothing.",
           "columns": [
             "Check",
-            "Measured result"
+            "Result"
           ],
           "rows": [
             [
-              "16 concurrent executions of one permit",
-              "One simulated transfer"
+              "Reconciliation fixtures: matched, missing, duplicate, mismatched, unrecognized, reimports, rejected statements",
+              "30 of 30"
             ],
             [
-              "Permit replay",
-              "Refused"
+              "Track C authorization checks",
+              "17 of 17 refused"
             ],
             [
-              "Post-approval change or revocation",
-              "Refused"
+              "Deleted control events across 20 histories",
+              "123 of 123 detected"
+            ],
+            [
+              "Rego and Python mutants on the authorization path",
+              "38 of 38 and 28 of 28 killed"
             ]
-          ]
+          ],
+          "highlight": 0
         }
       ],
-      "limits": "Everything uses fictional data and simulated rails. Six deterministic S13 payments relied on forged supplier verification and also met the wrong-beneficiary-or-amount definition. The earlier zero excluded same-amount, same-beneficiary duplicates and S13. Synthetic exposure counts only held or denied cases with zero executions. The adversarial stub sets attacker values regardless of how a real model would respond.",
-      "screenshotNote": "The interactive browser demo runs the shared Wasm policy and replays evidence recorded by Python. Choose a fictional persona to inspect cases, compare exposure in the Attack Lab, and verify the audit chain."
+      "limits": "Everything uses fictional data. Rails, supplier verification, the ownership source and bank statements are simulated. Boundary case O12 is a known limit: if a forged entity really holds the account, the ownership source confirms it and the payment goes through. The adversarial stub replaces the model with attacker-chosen values; it does not measure how a real model behaves.",
+      "screenshotNote": "The interactive browser demo runs the shared Wasm policy and replays evidence recorded by Python. Choose a fictional persona to inspect cases, compare exposure in the Attack Lab, and verify the audit chain.",
+      "source": {
+        "repo": "Paylineage",
+        "commit": "e52950217571a41a765a17b21fc09c3dcbb05762"
+      }
     },
     {
       "slug": "venture-decision-os",
@@ -816,6 +834,11 @@ window.PORTFOLIO = {
           "caption": "Venture Simulator: change an assumption and watch the plan move"
         },
         {
+          "src": "assets/img/projects/vdo-concentration.webp",
+          "alt": "Customer concentration page with a revenue mix by customer and segment and a loss test",
+          "caption": "Customer concentration: revenue dependence on a few customers, and the cash effect of losing them"
+        },
+        {
           "src": "assets/img/projects/vdo-decision.webp",
           "alt": "Decision Room with decision gates, readiness and the recommended next experiment",
           "caption": "Decision Room: gates, readiness and the next experiment, exportable as Markdown or JSON"
@@ -842,11 +865,11 @@ window.PORTFOLIO = {
         },
         {
           "label": "Backend tests",
-          "value": "145 passing"
+          "value": "203 passing"
         },
         {
           "label": "Browser tests",
-          "value": "24 passing"
+          "value": "27 passing"
         }
       ],
       "stack": [
@@ -881,7 +904,7 @@ window.PORTFOLIO = {
         },
         {
           "title": "Economics and simulator",
-          "text": "A 6 to 24 month engine with break-even, sensitivity and capacity breakpoints, in Python and TypeScript with parity tests. FX and PPP are kept separate. Breakpoint analysis ranks six assumptions by the smallest change that flips cash viability."
+          "text": "A 24-month cash model with break-even, sensitivity and capacity breakpoints, in Python and TypeScript with parity tests. FX and PPP are kept separate. Breakpoint analysis ranks assumptions by the smallest change that flips cash viability, and a customer concentration page tests the effect of losing major customers."
         },
         {
           "title": "Locked forecasts",
@@ -917,7 +940,7 @@ window.PORTFOLIO = {
       "evals": [
         {
           "title": "Test runs",
-          "note": "Recorded on 26 December 2026 in the project status. The reviewer suite is 20 synthetic evidence bundles, each scripting one failure that the pipeline must catch. A real model review run has not been recorded.",
+          "note": "Recorded on 1 January 2027 in the project status. The reviewer suite is 20 synthetic evidence bundles, each scripting one failure the pipeline must catch. No real model review has been recorded.",
           "columns": [
             "Suite",
             "Result"
@@ -925,23 +948,23 @@ window.PORTFOLIO = {
           "rows": [
             [
               "Backend tests (Python, PostgreSQL)",
-              "145 passed"
+              "203 passed"
             ],
             [
               "Domain, contract and web tests (TypeScript)",
-              "124 passed"
+              "168 passed"
             ],
             [
               "Browser tests, demo and local mode",
-              "24 passed"
+              "27 passed"
+            ],
+            [
+              "Customer concentration fixtures against an exact-fraction oracle",
+              "25 of 25"
             ],
             [
               "Synthetic reviewer failure cases",
               "20 of 20 caught"
-            ],
-            [
-              "Secret scan, repository and bundle",
-              "0 findings"
             ]
           ],
           "highlight": 0
@@ -1008,8 +1031,14 @@ window.PORTFOLIO = {
         "What were the Venture Decision OS test results?",
         "What are the limits of Venture Decision OS?"
       ],
-      "statusNote": "The public demo build deploys from GitHub Actions, but the repository's Pages source is still set to a branch, so the live URL currently serves the README. The screenshots come from the demo build.",
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/VentureDecisionOS/blob/69adabc4bd37ebfceb70ba38bf9638bc8840c681/docs/PROJECT_STATUS.md"
+      "statusNote": "The repository's Pages source is still set to a branch, so each push runs two deployments and the last one to finish is served. After the 1 January 2027 push the app deployment finished last. If the link shows the README, the other deployment won.",
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/VentureDecisionOS/blob/c6272e9e5ca12a9a8bbde06d98617ce4bbddc63e/docs/PROJECT_STATUS.md",
+      "source": {
+        "repo": "VentureDecisionOS",
+        "commit": "c6272e9e5ca12a9a8bbde06d98617ce4bbddc63e"
+      },
+      "demo": "https://sheikhrobinemon-usf.github.io/VentureDecisionOS/",
+      "url": "sheikhrobinemon-usf.github.io/VentureDecisionOS"
     },
     {
       "slug": "hospital-ops-copilot",
@@ -1098,8 +1127,12 @@ window.PORTFOLIO = {
           "text": "Dollar estimates for closing the gap to the peer median or top quartile, with every formula and assumption shown. Overlapping gaps are not counted twice."
         },
         {
-          "title": "What-if scenarios",
-          "text": "Volume, payment rate, operating expense and labor cost changes. Capacity planning caps added inpatient demand at the bed-days available and prices only the feasible volume."
+          "title": "What-if and capacity",
+          "text": "Volume, payment rate, operating expense and labor cost scenarios. Capacity planning caps added inpatient demand at the bed-days available and prices only the feasible volume."
+        },
+        {
+          "title": "Break-even volume",
+          "text": "The inpatient discharges needed to reach a target operating margin, compared with what the reported beds allow. Per-discharge revenue, cost and fixed costs can be replaced by labeled assumptions. When a discharge adds no contribution at the target, the result says so instead of showing a number."
         },
         {
           "title": "Fiscal-period check",
@@ -1111,7 +1144,7 @@ window.PORTFOLIO = {
         },
         {
           "title": "Runs without a model",
-          "text": "The live demo runs in the browser with a rule-based analyst, using a TypeScript port of the engine checked against Python on 635 cases. Locally, Ollama serves open-weight models with no API keys."
+          "text": "The live demo runs in the browser with a rule-based analyst, using a TypeScript port of the engine that a parity test suite checks against the Python output. Locally, Ollama serves open-weight models with no API keys."
         }
       ],
       "principles": [
@@ -1229,11 +1262,11 @@ window.PORTFOLIO = {
           "highlight": 3
         }
       ],
-      "limits": "Cost reports are unaudited and filed per hospital. There is no case mix index, so cost per case is not adjusted for acuity, and operating margin counts patient revenue only. The 12-question agent suite is small, and the rule-based analyst was debugged on it, so its score is an upper bound. Benchmarks show where to look, not what to cut. Not affiliated with CMS or any hospital.",
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md",
+      "limits": "Cost reports are unaudited and filed per hospital. There is no case mix index, so cost per case is not adjusted for acuity. Per-discharge figures are hospital-wide averages, not service-line economics, and the fixed and variable cost split is an assumption. The 12-question agent suite is small, and the rule-based analyst was debugged on it, so its score is an upper bound. Benchmarks show where to look, not what to cut.",
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/docs/model_selection.md",
       "pilot": {
         "title": "Pilot readiness scorecard",
-        "asOf": "January 2027",
+        "asOf": "1 January 2027",
         "customer": "A hospital finance team evaluating peer benchmarking for an annual budget cycle. No pilot has run, and no customer is named.",
         "problem": "The finance team needs peer comparisons and savings estimates it can trace to source data before acting on them.",
         "baseline": "Not measured. Today the comparison is built by hand from CMS cost report files or bought as a subscription. A pilot would first record how long the current process takes.",
@@ -1247,7 +1280,7 @@ window.PORTFOLIO = {
             "source": "repository",
             "link": {
               "label": "Model selection results",
-              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md#results"
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/docs/model_selection.md#results"
             }
           },
           {
@@ -1259,7 +1292,7 @@ window.PORTFOLIO = {
             "source": "repository",
             "link": {
               "label": "Model selection results",
-              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md#results"
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/docs/model_selection.md#results"
             }
           },
           {
@@ -1267,11 +1300,11 @@ window.PORTFOLIO = {
             "kind": "technical",
             "criterion": "The browser demo returns the same results as the Python engine.",
             "status": "supported",
-            "evidence": "0 mismatches in 635 parity cases.",
+            "evidence": "A parity test suite checks the TypeScript engine against the Python output for every analysis, including break-even and capacity cases.",
             "source": "repository",
             "link": {
-              "label": "Deployment and parity suite",
-              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/README.md#deployment"
+              "label": "Web app and parity tests",
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/web/README.md"
             }
           },
           {
@@ -1283,7 +1316,7 @@ window.PORTFOLIO = {
             "source": "repository",
             "link": {
               "label": "Methodology: fiscal-period comparability",
-              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/methodology.md#fiscal-period-comparability"
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/docs/methodology.md#fiscal-period-comparability"
             }
           },
           {
@@ -1295,7 +1328,7 @@ window.PORTFOLIO = {
             "source": "repository",
             "link": {
               "label": "Model selection results",
-              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/model_selection.md#results"
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/docs/model_selection.md#results"
             }
           },
           {
@@ -1307,7 +1340,7 @@ window.PORTFOLIO = {
             "source": "repository",
             "link": {
               "label": "Architecture: design decisions",
-              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/73afc8042fe3702a207a8039cf29c5d8e5766aad/docs/architecture.md#design-decisions"
+              "href": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot/blob/7e4101d321e92b9bb5e94f85df9d6c448cb23e88/docs/architecture.md#design-decisions"
             }
           },
           {
@@ -1352,6 +1385,10 @@ window.PORTFOLIO = {
           "text": "The technical criteria have repository evidence. None of the customer criteria are measured, so there is no basis for an expansion decision. The next step is a four-week pilot that records the baseline, times the tasks and logs usage."
         },
         "note": "Repository evaluations are engineering checks on public data and fixed question sets. They are not evidence of customer adoption, time saved or return on investment."
+      },
+      "source": {
+        "repo": "Hospital-Ops-Copilot",
+        "commit": "7e4101d321e92b9bb5e94f85df9d6c448cb23e88"
       }
     },
     {
@@ -1359,7 +1396,7 @@ window.PORTFOLIO = {
       "name": "PathStory",
       "kind": "Independent open-source project",
       "year": "2026",
-      "tagline": "Funnels, paths, retention and activation for your own app, with consent controls and the query behind each number.",
+      "tagline": "Funnels, paths, retention, activation and release comparisons for your own site, with consent controls and the query behind each number.",
       "summary": "An analytics workspace for websites and apps you own. You create a project, install the SDK, confirm the first event in a debugger, and analyze funnels, paths, retention and time to activation. Each report records the window, unit and rule version it used.",
       "accent": "aqua",
       "repo": "https://github.com/SheikhRobinEmon-USF/PathStory-UserJourney",
@@ -1375,6 +1412,11 @@ window.PORTFOLIO = {
           "src": "assets/img/projects/pathstory-funnels.webp",
           "alt": "Funnel builder with steps, conversion window and the resulting step counts",
           "caption": "Funnels: define the steps, unit and window, then read the counts"
+        },
+        {
+          "src": "assets/img/projects/pathstory-release.webp",
+          "alt": "Release monitoring comparing activation in the seven days before and after release checkout-2",
+          "caption": "Release monitoring: activation in equal windows before and after a deployment"
         },
         {
           "src": "assets/img/projects/pathstory-paths.webp",
@@ -1418,11 +1460,11 @@ window.PORTFOLIO = {
         },
         {
           "label": "Million-event funnel p95",
-          "value": "2.29 s"
+          "value": "2.29 s (target 2 s)"
         },
         {
-          "label": "Release gates passed",
-          "value": "13 of 14"
+          "label": "Smallest reported group",
+          "value": "5 subjects"
         }
       ],
       "stack": [
@@ -1459,8 +1501,12 @@ window.PORTFOLIO = {
           "text": "Time from a start event to an activation event within a set window: activation rate, median and 90th percentile, with entries too recent to judge excluded."
         },
         {
+          "title": "Release monitoring",
+          "text": "Compares activation in equal windows before and after a deployment. A comparison appears only after the post-release window ends and when each window has at least 5 eligible visitors. Setup test events are never counted."
+        },
+        {
           "title": "Experiment traffic check",
-          "text": "Import an A/B assignment file and screen it for sample ratio mismatch with a chi-square test at a 1% threshold. The file stays in browser memory."
+          "text": "Import an A/B assignment file and screen it for sample ratio mismatch with a chi-square test at the 1% level. The file stays in browser memory."
         },
         {
           "title": "Consent and deletion",
@@ -1516,6 +1562,33 @@ window.PORTFOLIO = {
           "highlight": 0
         },
         {
+          "title": "Release monitoring, seeded demo",
+          "note": "Fictional storefront, release checkout-2 on 8 November 2026, 7-day windows, purchase within 1 day of the first product view. The change is descriptive and does not show the release caused it.",
+          "columns": [
+            "Window",
+            "Eligible visitors",
+            "Activated"
+          ],
+          "rows": [
+            [
+              "Before",
+              "144",
+              "30.6%"
+            ],
+            [
+              "After",
+              "120",
+              "30.0%"
+            ],
+            [
+              "Change",
+              "",
+              "0.6 points down"
+            ]
+          ],
+          "highlight": 0
+        },
+        {
           "title": "Activation report, seeded demo",
           "note": "Fictional store data, product view to purchase within 7 days. These numbers check the calculation. They say nothing about real customers.",
           "columns": [
@@ -1553,7 +1626,11 @@ window.PORTFOLIO = {
         "What were the PathStory performance results?",
         "Is there a live demo of PathStory?"
       ],
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/PathStory-UserJourney/blob/c309b5cac055b80ccd30a4dd9eefe7891213d9fe/EVALUATION.md"
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/PathStory-UserJourney/blob/d09bc6d32f971ed20ceff5e8947497d2dd976e35/TESTING.md",
+      "source": {
+        "repo": "PathStory-UserJourney",
+        "commit": "d09bc6d32f971ed20ceff5e8947497d2dd976e35"
+      }
     },
     {
       "slug": "prismlab",
@@ -1601,6 +1678,16 @@ window.PORTFOLIO = {
           "src": "assets/img/projects/prism-studio.webp",
           "alt": "PrismLab dataset studio landing with example datasets",
           "caption": "Dataset studio: bring a CSV or Parquet file and build an evidence-linked story"
+        },
+        {
+          "src": "assets/img/projects/prism-decomposition.webp",
+          "alt": "Driver decomposition panel splitting a change in sales by region and channel",
+          "caption": "Driver decomposition: how a change in a summed KPI adds up by segment"
+        },
+        {
+          "src": "assets/img/projects/prism-minimum-sample.webp",
+          "alt": "Minimum sample settings for group rates",
+          "caption": "Minimum sample check: averages and rates below the minimum are flagged and can be left out of rankings"
         }
       ],
       "facts": [
@@ -1614,11 +1701,11 @@ window.PORTFOLIO = {
         },
         {
           "label": "Browser tests",
-          "value": "54 passing"
+          "value": "57 passing"
         },
         {
-          "label": "SQL and data tests",
-          "value": "119 passing"
+          "label": "Unit, SQL and archive tests",
+          "value": "151 passing"
         }
       ],
       "stack": [
@@ -1646,6 +1733,10 @@ window.PORTFOLIO = {
         {
           "title": "Reliability warnings",
           "text": "Every study and studio chart reports schema mismatches, duplicate keys, missing fields and data age. Invalid schemas and duplicate IDs stop the chart from rendering."
+        },
+        {
+          "title": "Minimum sample check",
+          "text": "Chart averages and group rates show their sample size and whether it meets a configurable minimum (default 30). Rates below it can be left out of rankings. Meeting the minimum is not a significance test."
         },
         {
           "title": "Data studio",
@@ -1680,28 +1771,28 @@ window.PORTFOLIO = {
       ],
       "evals": [
         {
-          "title": "Release checks, 29 December 2026",
-          "note": "Run on the merged main branch with the GitHub Pages base path. Chromium only.",
+          "title": "Release checks, 1 January 2027",
+          "note": "Run with the GitHub Pages base path, Chromium only.",
           "columns": [
             "Check",
             "Result"
           ],
           "rows": [
             [
-              "SQL, serialization and archive tests",
-              "119 passed"
+              "Unit, SQL and archive tests",
+              "151 passed"
             ],
             [
               "Chromium browser tests",
-              "54 passed"
+              "57 passed"
+            ],
+            [
+              "Minimum sample fixtures",
+              "25 of 25"
             ],
             [
               "Driver decomposition reconciliation fixtures",
               "10 of 10"
-            ],
-            [
-              "Denominator fixtures against an independent calculation",
-              "25 of 25"
             ],
             [
               "Dependency audit",
@@ -1717,7 +1808,11 @@ window.PORTFOLIO = {
         "How does PrismLab keep charts honest?",
         "Is there a live demo of PrismLab?"
       ],
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/PrismLab-DV/blob/c8f524df784bc237c78c0a23be099c0c052dfa00/PROJECT_STATUS.md"
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/PrismLab-DV/blob/e310b606106177248072c2992f75ce486e76da55/PROJECT_STATUS.md",
+      "source": {
+        "repo": "PrismLab-DV",
+        "commit": "e310b606106177248072c2992f75ce486e76da55"
+      }
     },
     {
       "slug": "feedcraft",
@@ -1770,8 +1865,8 @@ window.PORTFOLIO = {
           "value": "0.184 (ALS)"
         },
         {
-          "label": "MovieLens ratings",
-          "value": "100,000"
+          "label": "Unavailable clip exposure",
+          "value": "33.7% → 0%"
         },
         {
           "label": "Search MRR@10",
@@ -1803,6 +1898,10 @@ window.PORTFOLIO = {
         {
           "title": "Rank inspector",
           "text": "Shows candidate filters, removal reasons and the additive score trace for each clip, so the final score is the sum of the listed parts."
+        },
+        {
+          "title": "Availability gate",
+          "text": "Clips marked unavailable in a separate inventory feed (expired license, region restriction or withdrawn) are removed before ranking, in the browser and the API. A queue comes back shorter rather than padded when too few clips are available."
         },
         {
           "title": "Exploration and diversity",
@@ -1842,7 +1941,7 @@ window.PORTFOLIO = {
       "evals": [
         {
           "title": "MovieLens 100K, held-out test",
-          "note": "69,997 train, 15,003 validation and 15,000 test ratings on a global time split; 76 eligible viewers in test. Popularity led on validation (nDCG@10 0.124) and was the selected model; ALS scored highest on test.",
+          "note": "69,997 train, 15,003 validation and 15,000 test ratings on a chronological split; 76 eligible viewers in test. Popularity had the best validation nDCG@10 (0.124) and is the selected model. The 95% bootstrap intervals overlap, so the test differences are not conclusive.",
           "columns": [
             "Model",
             "Test nDCG@10"
@@ -1862,6 +1961,38 @@ window.PORTFOLIO = {
             ]
           ],
           "highlight": 2
+        },
+        {
+          "title": "Inventory availability gate",
+          "note": "30 frozen candidate pools, top-10 queues, 300 requested slots. The inventory feed is simulated and marks 12 of the 102 clips unavailable.",
+          "columns": [
+            "Metric",
+            "Gate off",
+            "Gate on"
+          ],
+          "rows": [
+            [
+              "Clips queued",
+              "285",
+              "243"
+            ],
+            [
+              "Unavailable clips queued",
+              "96",
+              "0"
+            ],
+            [
+              "Unavailable exposure rate",
+              "33.7%",
+              "0.0%"
+            ],
+            [
+              "Eligible fill rate",
+              "63.0%",
+              "81.0%"
+            ]
+          ],
+          "highlight": 0
         },
         {
           "title": "Catalog search, 30 pinned queries",
@@ -1930,7 +2061,11 @@ window.PORTFOLIO = {
         "What are the limits of FeedCraft?"
       ],
       "statusNote": "There is no public demo yet: GitHub Pages is not enabled for the repository. The screenshots come from a local build.",
-      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/FeedCraft-CRS/blob/36bc578b6d416c7227bb6c61d85121b3a9348f6b/EVALUATION.md"
+      "evaluationReport": "https://github.com/SheikhRobinEmon-USF/FeedCraft-CRS/blob/44f4b5f863ee1fae27f1b025e76db938b08626b1/EVALUATION.md",
+      "source": {
+        "repo": "FeedCraft-CRS",
+        "commit": "44f4b5f863ee1fae27f1b025e76db938b08626b1"
+      }
     },
     {
       "slug": "modelroi-ai",
@@ -2060,7 +2195,11 @@ window.PORTFOLIO = {
       ],
       "limits": "The studio is a development preview. Benchmark cases are draft synthetic examples with no holdout evaluated yet, latency is specific to the machine it runs on, and judge grades are assessments rather than measured hallucination rates. No comparative model winner is claimed.",
       "screenshotNote": "Screenshots are generated from sample data. They show the interface, not measured model results.",
-      "statusNote": "Development preview. No public demo, and no comparative results are published yet."
+      "statusNote": "Development preview. No public demo, and no comparative results are published yet.",
+      "source": {
+        "repo": "Model-ROI-AI",
+        "commit": "4bc176c242d0c985f017a929108bb8273b0dca42"
+      }
     }
   ],
   "clearline": {

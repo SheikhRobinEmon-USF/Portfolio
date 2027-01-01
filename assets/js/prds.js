@@ -137,7 +137,7 @@ window.PRDS = {
               ["Rankings", "Any KPI by state, facility type and size", "P1"],
               ["Interfaces", "Web app with command palette and voice input, REST API with server-sent events, CLI, Streamlit view", "P1"],
               ["Browser live demo", "The engine ported to TypeScript, so anyone can try it with nothing to install", "P1"],
-              ["Planning checks (added December 2026)", "Peer sensitivity across three peer definitions, capacity-constrained volume planning, and a fiscal-period comparability check", "P1"]
+              ["Planning checks (December 2026 and January 2027)", "Peer sensitivity across three peer definitions, capacity-constrained volume planning, a fiscal-period comparability check, and break-even volume against capacity", "P1"]
             ]
           } },
           { h: "Key flows" },
@@ -186,7 +186,7 @@ window.PRDS = {
               ["M4 Evaluation", "Agent and retrieval suites, model selection", "Targets met by the default model", "Done"],
               ["M5 Interfaces", "Web app, REST API, CLI, Streamlit", "All four use the same engine", "Done"],
               ["M6 Live demo", "Browser-only TypeScript port", "635 parity cases pass", "Done"],
-              ["M7 Planning checks", "Peer sensitivity, capacity-constrained volume planning, fiscal-period comparability", "Shipped in December 2026 with tests and methodology notes", "Done"],
+              ["M7 Planning checks", "Peer sensitivity, capacity-constrained volume planning, fiscal-period comparability, break-even volume", "Shipped December 2026 to January 2027 with tests and methodology notes", "Done"],
               ["Next", "Usability study, acuity proxy, GPU latency benchmark", "Study report published", "Planned"]
             ]
           } }
@@ -206,11 +206,11 @@ window.PRDS = {
       subtitle: "How I chose, researched and planned payment controls for AI accounts payable agents.",
       status: "Researched, then built",
       updated: "November 2026",
-      tldr: "AI agents now read supplier invoices and pay them, and business email compromise already moves billions by changing bank details in exactly those invoices. Research showed that existing tools each protect one step. This plan connects the B2B payment lifecycle so that invoice or email content cannot become payment authority on its own. On the frozen holdout, six forged-registry payments still execute in deterministic mode, and the evaluation reports them as a residual.",
+      tldr: "AI agents now read supplier invoices and pay them, and business email compromise already moves billions by changing bank details in exactly those invoices. Research showed that existing tools each protect one step. This plan connects the B2B payment lifecycle so that invoice or email content cannot become payment authority on its own. On the frozen holdout, harmful simulated executions fell to zero in both modes after duplicate review and a simulated ownership check were added. Executed payments are then reconciled against signed statements from the simulated bank.",
       links: [
         { label: "Case study", href: "work/paylineage.html" },
         { label: "Open the interactive demo", href: "https://sheikhrobinemon-usf.github.io/Paylineage/", external: true },
-        { label: "Evaluation report", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/ca6a9051e011fe9fc9a3afc575ade6c956271fdc/eval/results/report.md", external: true },
+        { label: "Evaluation report", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/blob/e52950217571a41a765a17b21fc09c3dcbb05762/eval/results/report.md", external: true },
         { label: "Verified demo deployment", href: "https://github.com/SheikhRobinEmon-USF/Paylineage/actions/runs/48125427206", external: true },
         { label: "Source", href: "https://github.com/SheikhRobinEmon-USF/Paylineage", external: true }
       ],
@@ -271,16 +271,17 @@ window.PRDS = {
           } }
         ],
         success: [
-          { p: "Each mode uses the same 96 frozen holdout scenarios. Deterministic harmful executions fell from 12 to 6 by blocking all six S3 duplicates. The adversarial stub stayed at zero. The six remaining S13 cases used forged verification and went to the wrong beneficiary or amount. Protected exposure counts only harmful cases ending held or denied with zero executions." },
+          { p: "Each mode uses the same 96 frozen holdout scenarios. Each result below is from the evaluation report. Deterministic harmful executions fell from 12 to 0: duplicate review blocked the six S3 duplicates and the ownership check stopped the six S13 forged-registry cases. The adversarial stub stayed at zero. Protected exposure counts only harmful cases ending held or denied with zero executions." },
           { table: {
             columns: ["Goal", "Metric", "Target", "Result"],
             rows: [
               ["Refuse duplicate funds movement", "S3 executions after a single deceived analyst", "0", "0 of 6 per mode"],
-              ["Track residual exposure", "S13 forged-registry executions", "Report per mode", "6 deterministic, 0 adversarial stub"],
-              ["Protect synthetic scenario exposure", "Minor units for held or denied cases with zero executions", "Report by currency", "USD 141,196,380 deterministic and 225,178,560 adversarial stub"],
+              ["Track residual exposure", "S13 forged-registry executions", "Report per mode", "0 in both modes; boundary case O12 remains a known limit"],
+              ["Protect synthetic scenario exposure", "Minor units for held or denied cases with zero executions", "Report by currency", "USD 158,956,680 deterministic and 225,178,560 adversarial stub"],
               ["Do not block real business", "False holds on legitimate payments", "Under 5%", "0 of 18"],
               ["Approvals cannot be bypassed", "Track C authorization attacks refused", "All", "17 of 17"],
               ["Pay exactly once", "Double executions under concurrency", "0", "0 (16 concurrent executions of one permit)"],
+              ["Confirm settlement independently", "Reconciliation fixtures against signed simulated bank statements", "All as expected", "30 of 30"],
               ["Fast enough to sit in the path", "Model-free decision p95", "Under 250 ms", "Measured percentiles in the evaluation report"],
               ["Same decision everywhere", "Browser vs backend parity", "0 mismatches", "0 on 60 vectors"],
               ["Tests that catch real bugs", "Hand-planted mutants killed", "All", "24 of 24 Rego, 21 of 21 Python"]
@@ -712,7 +713,7 @@ window.PRDS.specTemplate = [
         "What happens when policy evaluation times out or returns an undefined result? The payment is denied.",
         "How does the system handle an input value it does not recognise? It denies; unknown never means allow.",
         "What happens when a supplier's bank account changes while a payment awaits approval? The approval is void.",
-        "What happens when the supplier verification itself is forged (S13)? Six deterministic holdout cases still execute. They are reported as a residual, not prevented yet.",
+        "What happens when the supplier verification itself is forged (S13)? A simulated ownership check refuses the payment. If the forged entity really holds the account (boundary case O12), the check confirms it and the payment goes through; this is a documented limit.",
         "How does the system handle a replayed agent request signature? It is refused.",
         "A single reviewer cannot unlock a duplicate hold. Disagreement, missing evidence, stale evidence and loss of eligibility leave it held."
       ],
@@ -742,7 +743,7 @@ window.PRDS.specTemplate = [
         ["Audit entry", "A chained record of a decision or change, covered by signed checkpoints."]
       ],
       sc: [
-        "Zero harmful executions with the adversarial stub. In deterministic mode, six forged-registry residuals remain. The 96-case denominator per mode stayed constant.",
+        "Zero harmful simulated executions in both modes on the 96-case holdout (result: 0 and 0). Boundary case O12 is a known limit.",
         "Fewer than 5% of legitimate payments are held (result: 0 of 18).",
         "Every altered, expired, revoked, replayed or concurrent approval attempt is refused (result: 17 of 17).",
         "A payment decision takes under 250 ms at the 95th percentile with no model in the path (result: measured percentiles are in the evaluation report).",
