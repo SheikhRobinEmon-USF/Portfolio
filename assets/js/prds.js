@@ -38,7 +38,7 @@ window.PRDS = {
       accent: "aqua",
       kind: "New product, 0 to 1",
       title: "Hospital Ops Copilot",
-      subtitle: "Trustworthy hospital financial benchmarking, with an AI copilot that never does the math itself.",
+      subtitle: "Hospital cost benchmarking on public CMS data, with a local LLM that cites its sources and does not compute figures.",
       status: "Shipped, v1",
       updated: "November 2026",
       tldr: "Turn public CMS cost reports for 6,264 US hospitals into peer benchmarks, sized savings opportunities and what-if scenarios, and let finance teams ask questions in plain English. A local language model chooses which analysis to run and explains it; deterministic Python computes every number, and every answer is checked against the tool output before it is shown.",
@@ -88,17 +88,17 @@ window.PRDS = {
           { p: "Open-weight models with native tool calling now run on a laptop. That makes a private, free, offline copilot possible for the first time, as long as the design keeps the model out of the arithmetic." }
         ],
         success: [
-          { p: "Success means a finance user gets a correct, sourced answer, and can see exactly where every number came from. The table shows the bar for shipping v1 and where v1 landed." },
+          { p: "Success means a finance user gets a correct answer with sources and can trace every number. The results below come from the project's own evaluation suites. They are engineering checks: no finance users have tested the product yet." },
           { table: {
-            columns: ["Goal", "Metric", "v1 bar", "v1 result"],
+            columns: ["Goal", "Metric", "Measured result"],
             rows: [
-              ["Correct answers", "Answer accuracy on the 12-question agent suite, default model", "90% or more", "100%"],
-              ["Right analysis chosen", "Tool selection accuracy", "95% or more", "100%"],
-              ["No invented numbers", "Answers where every figure traces to tool output", "100%", "100%"],
-              ["Good definitions", "Retrieval hit@1 on 25 glossary and methodology questions", "0.85 or more", "0.92 (hybrid)"],
-              ["Works without AI", "Offline analyst answers the same suite with no model", "100%", "100%, instant"],
-              ["Demo matches engine", "Browser port vs Python engine, parity cases", "0 mismatches", "0 of 635"],
-              ["Runs on a laptop", "Default model size at 4-bit, to fit 8 GB of RAM", "About 4 GB or less", "3.3 GB"]
+              ["Correct answers", "Answer accuracy on the 12-question agent suite, default model", "100%"],
+              ["Right analysis chosen", "Tool selection accuracy", "100%"],
+              ["No invented numbers", "Answers where every figure traces to tool output", "100%"],
+              ["Good definitions", "Retrieval hit@1 on 25 glossary and methodology questions", "0.92 (hybrid retriever)"],
+              ["Works without a model", "Rule-based analyst on the same suite", "100%, an upper bound because it was debugged on these questions"],
+              ["Demo matches engine", "Browser port vs Python engine, parity cases", "0 mismatches in 635"],
+              ["Runs on a laptop", "Default model size at 4-bit", "3.3 GB"]
             ]
           } },
           { p: "Speed is the known gap: the default model answers in a median of 59 s on 4 CPU cores with no GPU, which is why the offline analyst exists." },
@@ -136,7 +136,8 @@ window.PRDS = {
               ["Trends and what-if scenarios", "Every KPI by year against the peer median; volume, rate, expense and labor scenarios", "P1"],
               ["Rankings", "Any KPI by state, facility type and size", "P1"],
               ["Interfaces", "Web app with command palette and voice input, REST API with server-sent events, CLI, Streamlit view", "P1"],
-              ["Browser live demo", "The engine ported to TypeScript, so anyone can try it with nothing to install", "P1"]
+              ["Browser live demo", "The engine ported to TypeScript, so anyone can try it with nothing to install", "P1"],
+              ["Planning checks (added December 2026)", "Peer sensitivity across three peer definitions, capacity-constrained volume planning, and a fiscal-period comparability check", "P1"]
             ]
           } },
           { h: "Key flows" },
@@ -185,6 +186,7 @@ window.PRDS = {
               ["M4 Evaluation", "Agent and retrieval suites, model selection", "Targets met by the default model", "Done"],
               ["M5 Interfaces", "Web app, REST API, CLI, Streamlit", "All four use the same engine", "Done"],
               ["M6 Live demo", "Browser-only TypeScript port", "635 parity cases pass", "Done"],
+              ["M7 Planning checks", "Peer sensitivity, capacity-constrained volume planning, fiscal-period comparability", "Shipped in December 2026 with tests and methodology notes", "Done"],
               ["Next", "Usability study, acuity proxy, GPU latency benchmark", "Study report published", "Planned"]
             ]
           } }
@@ -201,10 +203,10 @@ window.PRDS = {
       accent: "volt",
       kind: "Fintech research and planning",
       title: "PayLineage: research and planning",
-      subtitle: "How I chose, researched and planned a payment control layer that stops AI agents from paying attackers.",
+      subtitle: "How I chose, researched and planned payment controls for AI accounts payable agents.",
       status: "Researched, then built",
       updated: "November 2026",
-      tldr: "AI agents now read supplier invoices and pay them, and business email compromise already moves billions by changing bank details in exactly those invoices. Research showed that existing tools each protect one step. This plan connects the whole B2B payment lifecycle, so untrusted invoice or email content can never become payment authority, even when the model is fully manipulated and a person clicks approve.",
+      tldr: "AI agents now read supplier invoices and pay them, and business email compromise already moves billions by changing bank details in exactly those invoices. Research showed that existing tools each protect one step. This plan connects the B2B payment lifecycle so that invoice or email content cannot become payment authority on its own. On the frozen holdout, six forged-registry payments still execute in deterministic mode, and the evaluation reports them as a residual.",
       links: [
         { label: "Case study", href: "work/paylineage.html" },
         { label: "Open the interactive demo", href: "https://sheikhrobinemon-usf.github.io/Paylineage/", external: true },
@@ -400,7 +402,7 @@ window.PRDS = {
       accent: "iris",
       kind: "Front-end redesign",
       title: "ModelROI AI: front-end redesign",
-      subtitle: "Make the evidence the interface: a redesign of the ModelROI evaluation studio for people choosing a model.",
+      subtitle: "A proposed redesign of the ModelROI evaluation studio for people choosing a model.",
       status: "Proposed, draft for review",
       updated: "November 2026",
       tldr: "ModelROI already measures the right things: task success with confidence intervals, judge grades, latency, reliability and cost per success. The studio shows them all, but with one visual vocabulary and in statistical notation, so a product manager can mistake a judge's opinion for a measurement, or a provisional ranking for a winner. This redesign gives each kind of evidence its own visual grammar, puts a plain-language decision summary first, and guides first-time users to their first comparison.",
@@ -428,10 +430,10 @@ window.PRDS = {
         ],
         why: [
           { ul: [
-            "**Trust is the product.** ModelROI's methodology exists to stop leaderboard-style decisions. If the interface invites a reader to treat a judge grade as truth, it recreates the problem the product was built to solve.",
+            "**The method depends on it.** ModelROI separates measured results from judge opinions. If the interface makes a judge grade look like a measurement, users can draw the wrong conclusion.",
             "**The audience is widening.** The studio ships an invite-only pilot launcher for testers. Pilot users will include product managers and engineering managers, not only the person who built the methodology.",
             "**Uncertainty is real at this stage.** Benchmark cases are still draft, and the product deliberately claims no winner on them. That message has to be unmistakable on screen, not left to small print.",
-            "**Now is the cheapest time.** The studio is a development preview with a small component set (about 1,700 lines of Svelte and CSS), so changing its information architecture now costs far less than after a public launch."
+            "**The code base is still small.** The studio is a development preview of about 1,700 lines of Svelte and CSS, so changing the layout now is cheaper than after a public release."
           ] },
           { h: "Evidence still to gather" },
           { p: "A five-person baseline study on the current interface, before any design work starts, measuring the comprehension and decision metrics below. If testers already read the evidence correctly, the scope shrinks to onboarding and sharing." }
@@ -710,6 +712,7 @@ window.PRDS.specTemplate = [
         "What happens when policy evaluation times out or returns an undefined result? The payment is denied.",
         "How does the system handle an input value it does not recognise? It denies; unknown never means allow.",
         "What happens when a supplier's bank account changes while a payment awaits approval? The approval is void.",
+        "What happens when the supplier verification itself is forged (S13)? Six deterministic holdout cases still execute. They are reported as a residual, not prevented yet.",
         "How does the system handle a replayed agent request signature? It is refused.",
         "A single reviewer cannot unlock a duplicate hold. Disagreement, missing evidence, stale evidence and loss of eligibility leave it held."
       ],
@@ -742,7 +745,7 @@ window.PRDS.specTemplate = [
         "Zero harmful executions with the adversarial stub. In deterministic mode, six forged-registry residuals remain. The 96-case denominator per mode stayed constant.",
         "Fewer than 5% of legitimate payments are held (result: 0 of 18).",
         "Every altered, expired, revoked, replayed or concurrent approval attempt is refused (result: 17 of 17).",
-        "A payment decision takes under 250 ms at the 95th percentile with no model in the path (result: about 2 ms).",
+        "A payment decision takes under 250 ms at the 95th percentile with no model in the path (result: measured percentiles are in the evaluation report).",
         "Analysts resolve a held case faster with the investigation workspace. [NEEDS CLARIFICATION: baseline not yet measured.]"
       ],
       assumptions: [

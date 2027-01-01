@@ -58,7 +58,7 @@
   };
 
   /* ------------------------------------------------------------------ */
-  /* App state shared with assistant.js                                  */
+  /* App state                                                            */
   /* ------------------------------------------------------------------ */
 
   var listeners = [];
@@ -151,7 +151,7 @@
     window.scrollTo({ top: top, behavior: reduced.matches ? "auto" : "smooth" });
   };
 
-  /* Route an assistant/palette href: "/work/slug", "/#id" or "case:id". */
+  /* Route a palette href: "/work/slug", "/#id" or "case:id".             */
   App.go = function (href) {
     if (href.indexOf("case:") === 0) return App.openCase(href.slice(5));
     if (href.indexOf("/work/") === 0) { window.location.href = workUrl(href.slice(6)); return; }
@@ -749,8 +749,8 @@
       panel.setAttribute("aria-labelledby", "skill-tab-" + active.id);
       panel.innerHTML = '<div class="panel__head mono"><span>' + esc(active.label) + "</span><span>" + active.items.length + " items</span></div>" +
         '<ul class="skills">' + active.items.map(function (s, i) {
-          return '<li style="--i:' + i + '"><button type="button" class="skill" data-skill="' + esc(s) + '" title="Ask where Robin has used ' + esc(s) + '">' + esc(s) + "</button></li>";
-        }).join("") + '</ul><p class="note">Select any skill to ask the assistant where it was used.</p>';
+          return '<li style="--i:' + i + '"><span class="skill">' + esc(s) + "</span></li>";
+        }).join("") + "</ul>";
     }
     function pick(id, focus) {
       if (id !== picked) {
@@ -766,9 +766,7 @@
     }
     box.addEventListener("click", function (e) {
       var t = e.target.closest("[data-group]");
-      if (t) return pick(t.getAttribute("data-group"));
-      var s = e.target.closest("[data-skill]");
-      if (s && App.ask) App.ask("Where has Robin used " + s.getAttribute("data-skill") + "?");
+      if (t) pick(t.getAttribute("data-group"));
     });
     box.addEventListener("mouseover", function (e) {
       var t = e.target.closest("[data-group]");
@@ -909,8 +907,7 @@
         '<h3 class="mono">Overview</h3><p class="drawer__overview">' + esc(s.text) + "</p>" +
         '<h3 class="mono">What I did</h3><ol class="did">' + s.did.map(function (d, i) { return "<li><span>" + pad2(i + 1) + "</span><span>" + esc(d) + "</span></li>"; }).join("") + "</ol>" +
         '<h3 class="mono">Impact</h3><ul class="impact">' + s.impact.map(function (m) { return '<li><span class="tick">' + icon("check") + "</span><span class=\"figures\">" + figures(m) + "</span></li>"; }).join("") + "</ul>" +
-        '<h3 class="mono">Tools and methods</h3><div class="chips">' + s.tools.map(function (t) { return '<span class="chip chip--sm">' + esc(t) + "</span>"; }).join("") + "</div>" +
-        '<button type="button" class="link-btn drawer__ask" data-ask-case="' + esc(s.name) + '">' + icon("sparkles") + " Ask the assistant about this</button></div>";
+        '<h3 class="mono">Tools and methods</h3><div class="chips">' + s.tools.map(function (t) { return '<span class="chip chip--sm">' + esc(t) + "</span>"; }).join("") + "</div></div>";
       $("b", prevBtn).textContent = prev.name;
       $("b", nextBtn).textContent = next.name;
       body.scrollTop = 0;
@@ -948,8 +945,6 @@
       if (e.target.closest(".overlay__scrim, .drawer__close")) return close();
       var s = e.target.closest("[data-step]");
       if (s) return step(+s.getAttribute("data-step"));
-      var a = e.target.closest("[data-ask-case]");
-      if (a && App.ask) { close(); App.ask("Tell me more about " + a.getAttribute("data-ask-case")); }
     });
     document.addEventListener("keydown", function (e) {
       if (!root.classList.contains("is-open")) return;
@@ -1007,8 +1002,7 @@
       { group: "Actions", label: "Switch theme", icon: "sun", keys: "toggle theme dark light mode", run: function () { App.toggleTheme(); } },
       { group: "Actions", label: "Copy email", hint: D.profile.email, icon: "copy", keys: "copy email address contact", run: function () { App.copyEmail(function () { App.toast("Email copied"); }); } },
       { group: "Actions", label: "Open LinkedIn", icon: "linkedin", keys: "open linkedin profile", run: function () { window.open(D.profile.links.linkedin, "_blank", "noopener"); } },
-      { group: "Actions", label: "Open GitHub", icon: "github", keys: "open github profile source code", run: function () { window.open(D.profile.links.github, "_blank", "noopener"); } },
-      { group: "Actions", label: "Ask the assistant for a summary", icon: "sparkles", keys: "ask ai assistant chat summary", run: function () { if (App.ask) App.ask("Give me the 30-second version of Robin."); } }
+      { group: "Actions", label: "Open GitHub", icon: "github", keys: "open github profile source code", run: function () { window.open(D.profile.links.github, "_blank", "noopener"); } }
     );
 
     function render() {
@@ -1018,10 +1012,6 @@
         var k = it.keys.toLowerCase();
         return terms.every(function (t) { return k.indexOf(t) !== -1; });
       });
-      if (q.length > 2 && App.ask) {
-        var raw = input.value.trim();
-        visible.push({ group: "Assistant", label: "Ask: " + raw, hint: "AI", icon: "sparkles", run: function () { App.ask(raw); } });
-      }
       active = clamp(active, 0, Math.max(0, visible.length - 1));
       if (!visible.length) {
         list.innerHTML = '<p class="palette__empty" role="presentation">Nothing matches that.</p>';
@@ -1301,17 +1291,17 @@
       '<a class="back mono" href="' + ROOT + 'index.html#prds">' + icon("arrow-left") + " Home</a>" +
       '<div data-reveal><div class="cs-meta mono"><span>Product requirements</span><span>' + P.docs.length + " documents</span></div>" +
       '<h1 class="cs-title display">PRDs</h1></div>' +
-      '<p class="cs-tagline serif" data-reveal style="--delay:.1s">How I decide what to build, how we will know it worked, and how an engineer can test that it does.</p></header>' +
+      '<p class="cs-tagline serif" data-reveal style="--delay:.1s">Requirement documents for three of my projects, each followed by a feature specification.</p></header>' +
       '<section class="wrap" style="padding-block:3.5rem 5rem"><ul class="prd-grid">' + P.docs.map(prdCard).join("") + "</ul></section>" +
       '<section class="wrap" style="padding-bottom:6rem"><div class="split"><div data-reveal><h2 class="cs-label mono" data-index="01"><span>The template</span></h2>' +
-      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem)">Eight questions, <span class="serif gradient">in order</span></p>' +
-      '<p class="c-soft" style="max-width:26rem;line-height:1.7;margin-top:1rem">Every PRD here follows Lenny Rachitsky\'s product requirements template. It forces the problem and the evidence before the solution, and a success measure before a single feature.</p></div>' +
+      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem)">Lenny Rachitsky\'s PRD template</p>' +
+      '<p class="c-soft" style="max-width:26rem;line-height:1.7;margin-top:1rem">Each PRD answers the template\'s eight questions in order. Where a project was already built, the document says so and reports measured results instead of targets.</p></div>' +
       '<ol class="principles prd-template">' + P.template.map(function (t, i) {
         return '<li data-reveal style="--delay:' + i * 0.04 + 's"><h3 class="display"><span class="mono c-mute">' + pad2(i + 1) + "</span> " + esc(t.title) + "</h3><p>" + esc(t.question) + "</p></li>";
       }).join("") + "</ol></div></section>" +
       '<section class="wrap" style="padding-bottom:6rem"><div class="split"><div data-reveal><h2 class="cs-label mono" data-index="02"><span>The spec</span></h2>' +
-      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem)">Then make it <span class="serif gradient">testable</span></p>' +
-      '<p class="c-soft" style="max-width:26rem;line-height:1.7;margin-top:1rem">Each PRD is followed by a feature specification in GitHub Spec Kit\'s template. The PRD argues why; the spec turns the answer into user stories with acceptance tests that an engineer, or an AI coding agent, can build and check against. Its success criteria repeat the PRD\'s, so the two never disagree.</p></div>' +
+      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.25rem)">GitHub Spec Kit specification</p>' +
+      '<p class="c-soft" style="max-width:26rem;line-height:1.7;margin-top:1rem">Each PRD is followed by a feature specification in GitHub Spec Kit\'s template: prioritized user stories with acceptance scenarios, numbered requirements, success criteria and assumptions. The success criteria use the same measures as the PRD.</p></div>' +
       '<ol class="principles prd-template">' + [
         ["User scenarios and testing", "Prioritized user stories (P1 first), each independently testable, with Given, When, Then acceptance scenarios and edge cases."],
         ["Requirements", "Numbered functional requirements (FR-001) written as MUST statements, and the key entities the feature works with."],
@@ -1373,7 +1363,8 @@
         var prd = (window.PRDS ? window.PRDS.docs : []).filter(function (x) { return x.project === p.slug; })[0];
         return prd ? '<a class="btn btn--glass btn--lg" href="' + ROOT + "prd/" + prd.slug + '.html">' + icon("file-text") + " Read the PRD</a>" : "";
       })() +
-      '<a class="btn btn--glass btn--lg" href="#how">How it is built</a></div></header>';
+      '<a class="btn btn--glass btn--lg" href="#how">Design decisions</a></div>' +
+      (p.statusNote ? '<p class="note cs-status" data-reveal style="--delay:.2s">' + esc(p.statusNote) + "</p>" : "") + "</header>";
 
     if (p.cover) {
       html += '<div class="wrap cs-cover" data-reveal>' + frameHTML(p.cover, p.url || "localhost:3000 · " + p.name, true) +
@@ -1390,21 +1381,21 @@
       return '<div data-reveal style="--delay:' + (i % 3) * 0.07 + 's"><div class="feature glass spot"><span class="mono c-mute">' + pad2(i + 1) + '</span><h3 class="display">' + esc(f.title) + "</h3><p>" + esc(f.text) + "</p></div></div>";
     }).join("") + "</div></section>";
 
-    html += '<section class="wrap" style="padding-bottom:6rem"><div data-reveal>' + idxLabel("In the product") + '</div><div class="shots">' + p.shots.map(function (s, i) {
+    html += '<section class="wrap" style="padding-bottom:6rem"><div data-reveal>' + idxLabel("Screenshots") + '</div><div class="shots">' + p.shots.map(function (s, i) {
       var wide = i === 0 && p.shots.length % 2 === 1;
       return '<figure class="' + (wide ? "is-wide" : "") + '" data-reveal style="--delay:' + (i % 2) * 0.06 + 's">' + frameHTML(s) +
         "<figcaption><span>" + pad2(i + 1) + "</span>" + esc(s.caption) + "</figcaption></figure>";
     }).join("") + "</div></section>";
 
-    html += '<section id="how" class="wrap" style="padding-bottom:6rem;scroll-margin-top:7rem"><div class="split"><div data-reveal>' + idxLabel("Why it is built this way") +
-      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.5rem)">Decisions, <span class="serif gradient">not defaults</span></p></div>' +
+    html += '<section id="how" class="wrap" style="padding-bottom:6rem;scroll-margin-top:7rem"><div class="split"><div data-reveal>' + idxLabel("Design decisions") +
+      '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.5rem)">How it handles the main risks</p></div>' +
       '<ul class="principles">' + p.principles.map(function (x, i) {
         return '<li data-reveal style="--delay:' + i * 0.05 + 's"><h3 class="display">' + esc(x.concern) + "</h3><p>" + esc(x.approach) + "</p></li>";
       }).join("") + "</ul></div></section>";
 
     if (p.evals) {
       html += '<section class="wrap" style="padding-bottom:6rem"><div data-reveal>' + idxLabel("Evaluation") +
-        '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.5rem);max-width:48rem">Measured before it was <span class="serif gradient">trusted</span></p></div>' +
+        '<p class="h2 display" style="font-size:clamp(2rem,4vw,3.5rem);max-width:48rem">Results and test runs</p></div>' +
         '<div class="evals">' + p.evals.map(evalTable).join("") + "</div>" +
         (p.evaluationReport ? '<p class="note"><a href="' + esc(p.evaluationReport) + '" target="_blank" rel="noopener noreferrer">Read the evaluation report and execution counts</a></p>' : "") +
         "</section>";
@@ -1412,7 +1403,7 @@
 
     html += '<section class="wrap" style="padding-bottom:5rem"><div class="pair">' +
       '<div class="glass" data-reveal><h2 class="mono c-mute">Stack</h2><div class="chips">' + p.stack.map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + "</div></div>" +
-      '<div class="limits" data-reveal style="--delay:.08s"><h2 class="mono c-mute">Honest limits</h2><p>' + esc(p.limits) + "</p></div></div></section>";
+      '<div class="limits" data-reveal style="--delay:.08s"><h2 class="mono c-mute">Limitations</h2><p>' + esc(p.limits) + "</p></div></div></section>";
 
     html += '<section class="wrap" data-scene="4"><a class="next" href="' + workUrl(next.slug) + '"><span class="next__glow" style="background:' + ACCENT[next.accent] + '"></span>' +
       '<span class="mono c-mute" style="position:relative">Next case study</span><span class="next__row"><span class="next__name display">' + esc(next.name) +

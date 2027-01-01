@@ -2,104 +2,86 @@
 
 **Live site: https://sheikhrobinemon-usf.github.io/Portfolio/**
 
-Personal portfolio for Sheikh Robin Emon, AI Product Manager and Forward Deployed AI Engineer.
+Portfolio for Sheikh Robin Emon: AI product manager, forward deployed AI engineer and business
+analyst. It covers seven independent projects, 23 case studies from previous roles, three product
+requirement documents and a link to a separate UI/UX portfolio.
 
-Plain HTML, CSS and JavaScript. No framework, no npm, no build step, no dependencies. Fonts and
-images are in the repository, so the site works offline.
+The site is plain HTML, CSS and JavaScript with no framework, build step or dependencies. Fonts
+and images are in the repository.
 
 ![Portfolio home page](assets/img/og.png)
 
 ## View it
 
 - **Online:** https://sheikhrobinemon-usf.github.io/Portfolio/
-- **On your computer:** download or clone the repository and double-click `index.html`.
+- **Locally:** clone the repository and open `index.html` in a browser.
 
-## What is in it
+## Contents
 
-- **Scroll-driven 3D backdrop.** A WebGL particle field, written directly against the browser's
-  WebGL API, that morphs between five shapes as you scroll: sphere, wave, knot, helix and halo.
-- **Kinetic type.** The hero and contact headlines use Bricolage Grotesque's weight and width
-  axes. Letters thicken and widen near the cursor; on touch screens a slow wave rolls through.
-- **"Read this site as."** Switch between AI Product Manager, Forward Deployed AI Engineer and
-  Business Analyst. Summaries, metrics, experience bullets, skills and case studies reorder for
-  that reader.
-- **Portfolio assistant.** Ask questions about the work. It searches this site's own content
-  (BM25 plus an intent router), cites its sources, and can scroll to sections, open case studies,
-  switch the theme and change the lens. It runs in the browser: no API keys, no network calls.
-  It also takes voice input where the browser supports it.
-- **Command palette.** Press `⌘K` / `Ctrl K` to jump anywhere or hand a question to the assistant.
-  `⌘J` / `Ctrl J` opens the assistant.
-- **Case study gallery.** 23 pieces of shipped work, filterable by category. Each card opens a
-  drawer with the overview, what was done, the impact and the tools; arrow keys step through.
-- **Nine-project index and seven case studies.** The reference set: PayLineage, Venture Decision OS,
-  Hospital Ops Copilot, PathStory, PrismLab, FeedCraft and ModelROI AI, each with screenshots, eval
-  tables, honest limits and links to the source and any live demo, plus this site and the UI/UX
-  portfolio.
-- **Product requirement documents.** Three PRDs in Lenny Rachitsky's template (Hospital Ops
-  Copilot, PayLineage research and planning, ModelROI AI front-end redesign), each followed by a
-  feature spec in GitHub Spec Kit's template: prioritized user stories with Given/When/Then
-  acceptance scenarios, numbered requirements, success criteria and assumptions. See `prd/`.
-- **UI/UX design.** A section linking to the separate UI/UX portfolio, with all seven products.
-  `/uiux/` redirects there: https://sheikhrobinemon-usf.github.io/Portfolio/uiux/
-- **Private visit analytics.** A cookie-free tracker records page views, sources, scroll
-  depth and clicks into your own Firebase project. A dashboard at `/dashboard/` charts them, and
-  only your account can sign in to read it. See [ANALYTICS.md](ANALYTICS.md).
-- **Dark and light themes**, with a circular reveal when you switch. Respects
-  `prefers-reduced-motion`, works with a keyboard, and lays out for phones.
+- **Projects.** An index of nine projects and a case study for each of the seven software projects:
+  PayLineage, Venture Decision OS, Hospital Ops Copilot, PathStory, PrismLab, FeedCraft and
+  ModelROI AI. Each page has screenshots, test and evaluation results, design decisions,
+  limitations, and links to the source and to a live demo where one is deployed. Figures come from
+  each repository's own evaluation and status documents, linked at a fixed commit.
+- **Work from previous roles.** 23 case studies from Arena by PTC, Riseup Labs, AdPlay and VU
+  Mobile, filterable by category.
+- **Product requirement documents.** PRDs for Hospital Ops Copilot, PayLineage and a proposed
+  ModelROI AI redesign, in Lenny Rachitsky's template, each followed by a feature specification in
+  GitHub Spec Kit's format. See `prd/`.
+- **UI/UX design.** A summary of the separate UI/UX portfolio. `/uiux/` redirects there.
+- **Role view.** The "View as" switch reorders projects, experience and skills for product
+  management, engineering or analytics roles.
+- **Search.** `⌘K` / `Ctrl K` opens a page and project search.
+- **Themes and accessibility.** Dark and light themes, keyboard navigation, `prefers-reduced-motion`
+  support and layouts down to 320 px. The background is a decorative WebGL particle animation.
 
 ## Edit the content
 
-Every word on the site lives in **`assets/js/data.js`**. Edit it, save, and refresh the browser.
+All text lives in `assets/js/data.js` and `assets/js/prds.js`. Edit, save and refresh.
 
-| Section of `data.js` | Holds |
+| Section | Holds |
 |---|---|
-| `profile` | Name, links, location, summaries for each lens, organizations |
-| `metrics` | The headline numbers in the Impact section |
-| `experience` | Roles and bullets; each bullet lists the lenses it matters to |
-| `caseStudies` | The seven project case study pages |
-| `projectIndex` | The nine-project index at the top of Selected work (end of `data.js`) |
+| `profile` | Name, links, location, summary for each role view |
+| `metrics` | Figures in the Impact section |
+| `experience` | Roles and bullets |
+| `caseStudies` | The seven project pages, including evidence links and status notes |
+| `projectIndex` | The nine-project index (end of `data.js`) |
 | `design` | The UI/UX design section (end of `data.js`) |
-| `assets/js/prds.js` | The three PRDs and their Spec Kit feature specs |
-| `shipped` | The 23-item case study gallery |
-| `technologies`, `capabilities` | The Toolkit section |
+| `shipped` | The 23 case studies from previous roles |
+| `technologies`, `capabilities` | The Skills section |
 | `education`, `awards`, `story`, `strengths` | The About section |
+| `assets/js/prds.js` | The three PRDs and their specifications |
 
-Images go in `assets/img/`. Screenshots for the case studies are in `assets/img/projects/`.
+When a project changes, update its entry from the repository's current evaluation or status
+document, and link that document at the commit you read.
 
 ## Files
 
 ```
 index.html                     home page
-work/<slug>.html               one case study per project (seven)
+work/<slug>.html               one case study page per project
+prd/index.html                 PRD list and template notes
+prd/<slug>.html                one PRD and specification per project
+uiux/index.html                redirect to the UI/UX portfolio
 404.html                       not-found page for GitHub Pages
-prd/index.html                 PRD library and the two templates
-prd/<slug>.html                one PRD + feature spec per project
-uiux/index.html                redirect to the UI/UX design portfolio
-dashboard/index.html           private analytics dashboard (see ANALYTICS.md)
-assets/css/styles.css          all styles and design tokens
-assets/js/data.js              all content
-assets/js/prds.js              PRD and spec content
-assets/js/main.js              rendering, lens switch, theme, scroll effects, drawer, palette
-assets/js/field.js             WebGL particle field
-assets/js/engine.js            assistant answer engine (search and intent routing)
-assets/js/assistant.js         assistant chat panel
-assets/js/track.js             cookie-free visit tracker
-assets/js/analytics-config.js  Firebase settings for analytics (empty = off)
-assets/js/dashboard.js         analytics dashboard
-firebase/firestore.rules       Firestore security rules for the analytics data
+assets/css/styles.css          styles and design tokens
+assets/js/data.js              site content
+assets/js/prds.js              PRD and specification content
+assets/js/main.js              rendering, role view, theme, search, case study drawer
+assets/js/field.js             WebGL background
 assets/fonts/                  Bricolage Grotesque, Geist, Geist Mono, Instrument Serif
-assets/img/                    portrait, project screenshots, icon, social preview
+assets/img/                    portrait, screenshots, icon, social preview
 ```
 
 ## Publish changes
 
-The site is served by GitHub Pages from the `main` branch. Commit and push to `main`, and the
-live site updates within a minute or two.
+GitHub Pages serves the `main` branch. After a push to `main`, the live site updates within a
+few minutes.
 
 ## Credits
 
-Fonts are under the SIL Open Font License: Bricolage Grotesque (Mathieu Triay), Geist and
-Geist Mono (Vercel), Instrument Serif (Instrument). Icons are paths from Lucide (ISC license).
+Fonts are under the SIL Open Font License: Bricolage Grotesque (Mathieu Triay), Geist and Geist
+Mono (Vercel), Instrument Serif (Instrument). Icons are paths from Lucide (ISC license).
 
 ## License
 
